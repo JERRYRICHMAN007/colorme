@@ -9,6 +9,14 @@ import { getOrder, priceLineOf, statusUrl } from "@/lib/orders-server";
 import { ORDER_STATUSES, STATUS_LABEL, type Pricing } from "@/lib/orders";
 import { deleteFolder } from "@/lib/storage";
 import { getPricing, savePricing } from "@/lib/pricing-store";
+import { setOrdersOpen } from "@/lib/launch";
+
+/** Admin switch: open ordering to the public, or show "coming soon". */
+export async function toggleOrdersOpen(form: FormData) {
+  await guard();
+  await setOrdersOpen(form.get("open") === "1");
+  for (const p of ["/", "/create", "/editions", "/admin/orders"]) revalidatePath(p);
+}
 
 async function guard() {
   if (!(await requireAdmin())) throw new Error("Not authorised");

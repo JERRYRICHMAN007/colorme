@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import TrackedLink from "@/components/TrackedLink";
 import { getPricing } from "@/lib/pricing-store";
 import { EXTRA_PAGES, ghs } from "@/lib/orders";
+import { ordersOpen } from "@/lib/launch";
 
 export const metadata: Metadata = {
   title: "Pricing",
@@ -77,7 +78,11 @@ export default async function PricingPage() {
           </div>
 
           <div className="row">
-            <TrackedLink href="/create" cta="pricing_create" className="btn btn-primary">Create your journal</TrackedLink>
+            {(await ordersOpen()) ? (
+              <TrackedLink href="/create" cta="pricing_create" className="btn btn-primary">Create your journal</TrackedLink>
+            ) : (
+              <TrackedLink href="/early-access" cta="pricing_notify" className="btn btn-primary">Ordering opens soon: get notified</TrackedLink>
+            )}
             <TrackedLink href="/explore" cta="pricing_explore" className="btn btn-ghost">See the pages</TrackedLink>
           </div>
         </div>

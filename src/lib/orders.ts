@@ -87,6 +87,14 @@ export const LIMITS: Partial<Record<keyof OrderDetails, number>> = {
   instructions: 1200,
 };
 
+const MONTH_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+/** "1995-03-12" → "12 March 1995" (or "12 March" with withYear = false). Other text is returned as is. */
+export function prettyDate(v: string | undefined, withYear = true): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || "");
+  if (!m) return v || "";
+  return `${+m[3]} ${MONTH_LONG[+m[2] - 1]}${withYear ? ` ${m[1]}` : ""}`;
+}
+
 export const pageCount = (extras: readonly string[]) => STANDARD_PAGES + extras.length;
 
 export const coupleNames = (d: Pick<OrderDetails, "hisName" | "herName">) => {

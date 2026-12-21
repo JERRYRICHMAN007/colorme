@@ -2,10 +2,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MONTH_NAMES, themeById } from "@/content/themes";
-import { EXTRA_PAGES, ORDER_STATUSES, STATUS_LABEL, ghs, statusTag as tagFor, type OrderDetails } from "@/lib/orders";
+import { EXTRA_PAGES, ORDER_STATUSES, STATUS_LABEL, ghs, prettyDate, statusTag as tagFor, type OrderDetails } from "@/lib/orders";
 import { getOrder, getPhotos, statusUrl } from "@/lib/orders-server";
 import { addOrderNote, decideOrder, deleteOrder, deleteOrderPhotos, setOrderStatus } from "../actions";
-import { artworkEnabled, DEFAULT_IMAGE_MODEL } from "@/lib/artwork";
+import { artworkEnabled, artworkEngineLabel } from "@/lib/artwork";
 import ArtworkPanel from "./ArtworkPanel";
 
 const PERSON: Record<string, string> = { him: "Him", her: "Her", both: "Both", me: "" };
@@ -82,7 +82,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ ref: s
             <dt>Names</dt><dd>{couple ? `${d.hisName} (him) & ${d.herName} (her)` : d.name}</dd>
             <dt>Title</dt><dd>{d.title || "Default"}</dd>
             <dt>Word</dt><dd>{d.word || "–"}</dd>
-            <dt>{couple ? "Anniversary" : "Birthday"}</dt><dd>{(couple ? d.anniversary : d.birthday) || "–"}</dd>
+            <dt>{couple ? "Anniversary" : "Birthday"}</dt><dd>{prettyDate(couple ? d.anniversary : d.birthday) || "–"}</dd>
             <dt>Design</dt><dd>{themeById(d.theme).name} · {d.style === "pencil" ? "pencil sketch" : "colouring lines"}</dd>
             <dt>Dates</dt><dd>{d.dated ? `${MONTH_NAMES[d.startMonth] || "January"} ${d.year} start` : "Undated"}</dd>
             <dt>Pages</dt><dd>{o.pages} ({d.extras?.length ? d.extras.map((x) => EXTRA_PAGES.find((e) => e.id === x)?.[couple ? "couple" : "individual"]).join(", ") : "standard"})</dd>
@@ -127,7 +127,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ ref: s
         <ArtworkPanel
           ref_={o.ref}
           enabled={artworkEnabled()}
-          model={process.env.GEMINI_IMAGE_MODEL || DEFAULT_IMAGE_MODEL}
+          model={artworkEngineLabel()}
           photos={photos.map((p) => ({ id: p.id, position: p.position, label: PERSON[p.person || ""] || "", status: p.art_status, error: p.art_error, version: p.art_updated_at }))}
         />
       )}

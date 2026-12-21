@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 
 export type ArtPhoto = { id: number; position: number; label: string; status: string | null; error: string | null; version: string | null };
 
-/** Admin: turn each customer photo into AI colouring-book artwork (Gemini), review it, regenerate if needed. */
+/** Admin: turn each customer photo into AI colouring-book artwork (Cloudflare FLUX.2 or Gemini), review it, regenerate if needed. */
 export default function ArtworkPanel({ ref_, photos, enabled, model }: { ref_: string; photos: ArtPhoto[]; enabled: boolean; model: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState<Record<number, boolean>>({});
@@ -48,8 +48,8 @@ export default function ArtworkPanel({ ref_, photos, enabled, model }: { ref_: s
         <div>
           <h3 style={{ margin: 0 }}>Print artwork ({done} of {photos.length} ready)</h3>
           <p className="small muted" style={{ margin: "4px 0 0", maxWidth: 640 }}>
-            Gemini redraws each photo as colouring-book line art. Check every portrait, regenerate any you don&apos;t like, then download the PDF.
-            Photos without artwork print with the automatic sketch. Each image generated is billed to your Google AI account.
+            AI redraws each photo as colouring-book line art. Check every portrait, regenerate any you don&apos;t like, then download the PDF.
+            Photos without artwork print with the automatic sketch. Cloudflare&apos;s free allowance covers roughly 80 images a day (resets at midnight UTC).
           </p>
         </div>
         {enabled && photos.length > 0 && (
@@ -61,7 +61,7 @@ export default function ArtworkPanel({ ref_, photos, enabled, model }: { ref_: s
 
       {!enabled && (
         <div className="alert alert-error" style={{ marginTop: 12 }}>
-          Artwork generation is off. Add <code>GEMINI_API_KEY</code> (from Google AI Studio) to the environment and restart the site.
+          Artwork generation is off. Add <code>CLOUDFLARE_ACCOUNT_ID</code> and <code>CLOUDFLARE_API_TOKEN</code> (free Cloudflare account, Workers AI) to the environment and restart the site.
         </div>
       )}
 

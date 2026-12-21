@@ -94,3 +94,32 @@
   .od-protect { display: none !important; }
   .od-print-note { display: block !important; padding: 40px; font: 18px/1.5 sans-serif; text-align: center; }
 }
+
+/* ---------- Easy date (Day / Month / Year) ---------- */
+.date-select { display: grid; grid-template-columns: 1fr 1.45fr 1.1fr; gap: 6px; }
+.date-select select.input { min-height: 48px; padding: 0 22px 0 10px; font-size: 16px; text-overflow: clip; background-position: right 6px center; }
+.field > .label { display: block; font-weight: 600; margin-bottom: 6px; }
+.link-btn { background: none; border: 0; padding: 0; color: #c2106a; font: inherit; text-decoration: underline; cursor: pointer; }
+
+/* ---------- Talk instead of typing ---------- */
+.label-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.label-row label { margin-bottom: 0; }
+.mic-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.mic-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 14px; border-radius: 999px; border: 1.5px solid #f3a6cb; background: #fff; color: #c2106a; font-weight: 700; font-size: .85rem; cursor: pointer; transition: background .15s, color .15s, box-shadow .15s; }
+.mic-btn:hover { background: #fff0f7; }
+.mic-btn:focus-visible { outline: 3px solid #ffc83d; outline-offset: 2px; }
+.mic-btn.on { background: #e8197d; border-color: #e8197d; color: #fff; box-shadow: 0 0 0 6px rgba(232, 25, 125, 0.18); animation: micpulse 1.4s ease-in-out infinite; }
+@keyframes micpulse { 50% { box-shadow: 0 0 0 10px rgba(232, 25, 125, 0.08); } }
+.mic-live { flex-basis: 100%; text-align: right; font-size: .82rem; color: #6b4f63; font-style: italic; }
+.mic-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #e8197d; margin-right: 4px; animation: micblink 1s steps(2) infinite; }
+@keyframes micblink { 50% { opacity: .2; } }
+.mic-err { flex-basis: 100%; text-align: right; font-size: .8rem; color: #9b2c1f; }
+@media (prefers-reduced-motion: reduce) { .mic-btn.on, .mic-dot { animation: none; } }
+
+.mic-ask { flex-basis: 100%; margin-top: 8px; padding: 12px 14px; border-radius: 14px; background: #fff7fb; border: 1.5px solid #f3a6cb; text-align: left; font-size: .9rem; color: #3b2236; }
+.mic-ask.blocked { background: #fff6ec; border-color: #f0b46a; }
+.mic-ask p { margin: 0 0 8px; }
+.mic-ask ul { margin: 0 0 10px; padding-left: 18px; }
+.mic-ask li { margin: 4px 0; }
+.mic-ask-actions { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.mic-ask .btn-sm { padding: 8px 16px; min-height: 38px; font-size: .8rem; }

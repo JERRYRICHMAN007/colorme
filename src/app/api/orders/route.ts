@@ -3,10 +3,12 @@ import { fail, ok, publicForm } from "@/lib/api";
 import { email, spammyText, str, token } from "@/lib/security";
 import { cleanDetails, priceOf } from "@/lib/orders-server";
 import { getPricing } from "@/lib/pricing-store";
+import { canOrder } from "@/lib/launch";
 import { MAX_PHOTOS, pageCount, type OrderKind } from "@/lib/orders";
 
 /** Step 1 of an order: save the details. Photos follow (one request each), then /submit. */
 export async function POST(req: Request) {
+  if (!(await canOrder()).allowed) return fail("Ordering opens soon. Join early access and we'll let you know the moment it does.", 403);
   const g = await publicForm(req, "order", 6);
   if (g instanceof Response) return g;
   const { body, info } = g;

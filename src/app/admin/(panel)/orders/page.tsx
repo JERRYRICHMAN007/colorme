@@ -3,6 +3,8 @@ import { all } from "@/lib/db";
 import { Kpi } from "@/components/admin/Charts";
 import { STATUS_LABEL, ghs, statusTag as tagFor } from "@/lib/orders";
 import type { OrderRow } from "@/lib/orders-server";
+import { ordersOpen } from "@/lib/launch";
+import { toggleOrdersOpen } from "./actions";
 
 const TABS = [
   { id: "review", label: "Needs review", where: "status = 'submitted'" },
@@ -21,11 +23,28 @@ export default async function Orders({ searchParams }: { searchParams: Promise<R
     "SELECT status, COUNT(*) n, SUM(quantity) copies, SUM(COALESCE(total_price,0)) value FROM orders GROUP BY status",
   );
   const c = (ss: string[]) => counts.filter((x) => ss.includes(x.status)).reduce((a, x) => a + x.n, 0);
+  const open = await ordersOpen();
   const value = counts.filter((x) => ["accepted", "in_production", "completed"].includes(x.status)).reduce((a, x) => a + x.value, 0);
 
   return (
     <>
       <h1>Journal orders</h1>
+      <section className={`panel launch-switch${open ? " is-open" : ""}`} style={{ margin: "12px 0 16px" }}>
+        <div>
+          <h3 style={{ margin: 0 }}>
+            <span className="launch-dot" aria-hidden="true" /> {open ? "Ordering is open to the public" : "Ordering is closed: visitors see “Coming soon”"}
+          </h3>
+          <p className="small muted" style={{ margin: "4px 0 0" }}>
+            {open
+              ? "Anyone can upload photos and place an order on the Create Your Journal page."
+              : "The Create Your Journal page shows a coming-soon page with an early-access sign-up. You can still test ordering while signed in."}
+          </p>
+        </div>
+        <form action={toggleOrdersOpen}>
+          <input type="hidden" name="open" value={open ? "0" : "1"} />
+          <button className={`pill${open ? "" : " primary"}`}>{open ? "Switch to coming soon" : "Open ordering"}</button>
+        </form>
+      </section>
       <p className="muted">Orders from the Create Your Journal page. Review each one, accept or reject it (the customer is emailed), then download the PDF proof to produce it.</p>
       <div className="kpis">
         <Kpi label="Waiting for review" value={c(["submitted"])} sub="new orders" />

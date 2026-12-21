@@ -1,5 +1,6 @@
 import { SITE_URL } from "./site";
 import "server-only";
+import { prettyDate } from "./orders";
 
 /**
  * Transactional email through Resend's HTTP API (no SDK needed).
@@ -81,8 +82,8 @@ export function newOrderAdminEmail(o: OrderEmailData) {
     ["Names", o.kind === "couple" ? `${d.hisName || "?"} & ${d.herName || "?"}` : d.name],
     ["Title", d.title],
     ["Word", d.word],
-    ["Birthday", d.birthday],
-    ["Anniversary", d.anniversary],
+    ["Birthday", prettyDate(String(d.birthday ?? ""))],
+    ["Anniversary", prettyDate(String(d.anniversary ?? ""))],
     ["How we met", d.howWeMet],
     ["About", d.about],
     ["Experiences", d.experiences],

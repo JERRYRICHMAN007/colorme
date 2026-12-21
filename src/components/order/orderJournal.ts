@@ -1,5 +1,5 @@
 import { DEFAULT_DESIGN, type Design, type Photos, type StoryText } from "../builder/BuiltJournal";
-import { coupleNames, type OrderDetails, type OrderKind } from "@/lib/orders";
+import { prettyDate, coupleNames, type OrderDetails, type OrderKind } from "@/lib/orders";
 
 /** Turn an order's details into the design used by the journal page renderer. */
 export function orderDesign(kind: OrderKind, d: OrderDetails): Design {
@@ -30,14 +30,14 @@ export function orderStory(kind: OrderKind, d: OrderDetails): StoryText {
           { title: "Our story", text: d.about },
           { title: "Our goals together", text: d.goals },
           { title: "Favourite memories", text: d.memories },
-          { title: d.anniversary ? `Our anniversary · ${d.anniversary}` : "", text: d.favourites },
+          { title: d.anniversary ? `Our anniversary · ${prettyDate(d.anniversary)}` : "", text: d.favourites },
         ]
       : [
           { title: "About me", text: d.about },
           { title: "Experiences that shaped me", text: d.experiences },
           { title: `My goals for ${d.dated ? d.year : "this year"}`, text: d.goals },
           { title: "Memories to keep", text: d.memories },
-          { title: d.birthday ? `My birthday · ${d.birthday}` : "Things I love", text: d.favourites },
+          { title: d.birthday ? `My birthday · ${prettyDate(d.birthday, false)}` : "Things I love", text: d.favourites },
         ];
   return {
     heading: kind === "couple" ? (coupleNames(d) ? "Our love story" : "Our story") : "About me",

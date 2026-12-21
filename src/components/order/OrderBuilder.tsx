@@ -25,6 +25,8 @@ import {
 import { buildPages } from "../builder/BuiltJournal";
 import { orderDesign, orderPhotos, orderStory } from "./orderJournal";
 import PageViewer from "./PageViewer";
+import DateSelect from "./DateSelect";
+import MicButton from "./MicButton";
 import "../builder/builder.css";
 import "./order.css";
 
@@ -108,6 +110,15 @@ export default function OrderBuilder({ pricing }: { pricing: Pricing }) {
     if (step === 1) warmUpPortraits();
   }, [step]);
   const set = (patch: Partial<OrderDetails>) => setD((p) => ({ ...p, ...patch }));
+  /** Adds spoken text to a story box (keeps what's already there, respects the length limit). */
+  const appendText = (key: keyof OrderDetails, text: string) =>
+    setD((p) => {
+      const cur = String(p[key] ?? "");
+      const joined = cur ? `${cur.replace(/\s+$/, "")}${/[.!?]$/.test(cur.trim()) ? " " : cur.trim() ? ". " : ""}${text}` : text;
+      const tidy = joined.charAt(0).toUpperCase() + joined.slice(1);
+      return { ...p, [key]: tidy.slice(0, LIMITS[key] || 1500) };
+    });
+  const thisYear = new Date().getFullYear();
   const pages = pageCount(d.extras);
   const q = quote(pricing, { pencils, quantity: qty, pages });
 
@@ -409,7 +420,14 @@ export default function OrderBuilder({ pricing }: { pricing: Pricing }) {
     const id = `od-${key}`;
     return (
       <div className="field">
-        <label htmlFor={id}>{label}</label>
+        {opts.rows ? (
+          <div className="label-row">
+            <label htmlFor={id}>{label}</label>
+            <MicButton label={label} onText={(t) => appendText(key, t)} />
+          </div>
+        ) : (
+          <label htmlFor={id}>{label}</label>
+        )}
         {opts.rows ? (
           <textarea id={id} className="textarea" rows={opts.rows} maxLength={lim} value={v} placeholder={opts.placeholder} onChange={(e) => set({ [key]: e.target.value } as Partial<OrderDetails>)} />
         ) : (
@@ -429,19 +447,19 @@ export default function OrderBuilder({ pricing }: { pricing: Pricing }) {
     <div className="bd-panel glass">
       <h2 className="bd-h">{kind === "couple" ? "Tell us about the two of you" : "Tell us about yourself"}</h2>
       <p className="muted">
-        What you write here is printed on your {kind === "couple" ? "Our story" : "About me"} page and helps our designers personalise every page. Only the names are required.
+        What you write here is printed on your {kind === "couple" ? "Our story" : "About me"} page and helps our designers personalise every page. Only the names are required. Don&apos;t feel like typing? Tap <b>Talk</b> and say it instead.
       </p>
       <div className="form-grid">
         {kind === "couple" ? (
           <>
             {field("hisName", "His name *", { placeholder: "Kwame" })}
             {field("herName", "Her name *", { placeholder: "Ama" })}
-            {field("anniversary", "Anniversary or wedding date", { type: "date" })}
+            <DateSelect id="od-anniversary" label="Anniversary or wedding date" value={d.anniversary} onChange={(v) => set({ anniversary: v })} fromYear={thisYear - 70} toYear={thisYear + 2} />
           </>
         ) : (
           <>
             {field("name", "Name on the journal *", { placeholder: "Akosua Mensah" })}
-            {field("birthday", "Birthday (optional)", { type: "date" })}
+            <DateSelect id="od-birthday" label="Birthday (optional)" value={d.birthday} onChange={(v) => set({ birthday: v })} fromYear={thisYear - 100} toYear={thisYear} hint="We print the day and month only." />
           </>
         )}
         {field("title", "Journal title", { placeholder: kind === "couple" ? "Our Love Story" : "My Story" })}

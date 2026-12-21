@@ -736,3 +736,27 @@ h2 { margin-bottom: 0.45em; }
 .home-prices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .home-prices > div { display: grid; gap: 4px; padding: 14px; border-radius: 16px; background: rgba(255, 255, 255, 0.75); border: 1px solid rgba(232, 25, 125, 0.15); }
 .home-prices b { font-family: var(--font-display); font-size: clamp(1.8rem, 4vw, 2.4rem); line-height: 1; color: var(--pink-deep); }
+
+/* ---------- Back to top ---------- */
+.back-to-top {
+  position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 55;
+  width: 50px; height: 50px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer;
+  color: #fff; background: linear-gradient(135deg, #e8197d, #8e4dd8);
+  box-shadow: 0 10px 26px rgba(142, 22, 100, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  opacity: 0; transform: translateY(16px) scale(0.9); pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease, box-shadow 0.2s ease;
+}
+.back-to-top.show { opacity: 1; transform: none; pointer-events: auto; }
+.back-to-top:hover { box-shadow: 0 14px 32px rgba(142, 22, 100, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.35); transform: translateY(-2px); }
+.back-to-top:focus-visible { outline: 3px solid #ffc83d; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .back-to-top { transition: opacity 0.1s linear; transform: none; } }
+@media print { .back-to-top { display: none; } }
+
+/* ---------- Coming soon (create page) ---------- */
+.soon-art { position: relative; min-height: 420px; }
+.soon-page { position: absolute; width: 56%; background: #fff; padding: 8px; border-radius: 12px; box-shadow: 0 24px 50px rgba(80, 20, 70, 0.22); }
+.soon-page img { width: 100%; height: auto; display: block; border-radius: 6px; }
+.soon-page.one { left: 4%; top: 0; transform: rotate(-6deg); }
+.soon-page.two { right: 2%; top: 40px; transform: rotate(5deg); }
+.soon-badge { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%) rotate(-3deg); background: linear-gradient(135deg, #e8197d, #8e4dd8); color: #fff; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; font-size: .9rem; padding: 12px 22px; border-radius: 999px; box-shadow: 0 12px 26px rgba(142, 22, 100, 0.35); white-space: nowrap; }
+@media (max-width: 760px) { .soon-art { min-height: 0; aspect-ratio: 1 / 0.95; margin-top: 12px; } }

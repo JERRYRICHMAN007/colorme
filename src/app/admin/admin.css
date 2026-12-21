@@ -181,3 +181,9 @@ a.pill { display: inline-block; text-decoration: none; color: inherit; }
 .art-err { color: #9b2c1f; margin: 6px 0 0; overflow-wrap: anywhere; }
 .art-spin { width: 26px; height: 26px; border-radius: 50%; border: 3px solid #f3c6dd; border-top-color: #e8197d; animation: artspin 0.9s linear infinite; }
 @keyframes artspin { to { transform: rotate(360deg); } }
+
+/* ---------- Ordering open / coming soon switch ---------- */
+.launch-switch { display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; border-left: 5px solid #e3a008; }
+.launch-switch.is-open { border-left-color: #2f9e44; }
+.launch-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #e3a008; margin-right: 4px; vertical-align: middle; box-shadow: 0 0 0 4px rgba(227, 160, 8, 0.18); }
+.launch-switch.is-open .launch-dot { background: #2f9e44; box-shadow: 0 0 0 4px rgba(47, 158, 68, 0.18); }

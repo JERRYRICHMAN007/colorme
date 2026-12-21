@@ -1,23 +1,87 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import OrderBuilder from "@/components/order/OrderBuilder";
+import TrackedLink from "@/components/TrackedLink";
 import { getPricing } from "@/lib/pricing-store";
+import { canOrder } from "@/lib/launch";
 import { ghs } from "@/lib/orders";
 
 export const metadata: Metadata = {
   title: "Create Your Journal",
   description:
-    "Order your own personalised Color Me colouring journal. Choose an individual or couple journal, upload your photos, tell us your story, preview every page and send your order for review.",
+    "Your own personalised Color Me colouring journal, made from your photos and your story. Individual and couple journals, printed and delivered to you. Ordering opens soon.",
 };
 
 export const dynamic = "force-dynamic";
 
+const STEPS = [
+  { t: "Choose your journal", d: "An individual journal for you, or a couple journal for the two of you." },
+  { t: "Upload your photos", d: "Up to 12 photos of you, or 6 of you both. We turn them into colouring portraits." },
+  { t: "Tell your story", d: "Your name, goals, memories and the little things you love, printed on your pages." },
+  { t: "Preview, then we print", d: "See every page before you order. We print your journal and deliver it to you." },
+];
+
 export default async function CreatePage() {
   const pricing = await getPricing();
   const from = pricing.promo.active ? Math.min(pricing.promo.withoutPencils, pricing.withoutPencils.multi) : pricing.withoutPencils.multi;
+  const { allowed, preview } = await canOrder();
+
+  if (!allowed) {
+    return (
+      <>
+        <section className="page-hero create-hero">
+          <div className="container grid-2">
+            <div>
+              <p className="eyebrow">Coming soon</p>
+              <h1>
+                Your photos. Your story. <span className="rainbow-text">Your journal.</span>
+              </h1>
+              <p className="lead">
+                We&apos;re putting the finishing touches on ordering. Very soon you&apos;ll be able to upload your photos, tell us your story and preview
+                every page of your own Color Me journal, then we print it and deliver it to you.
+              </p>
+              <div className="row" style={{ marginTop: 24 }}>
+                <TrackedLink href="/early-access" cta="soon_early_access" className="btn btn-primary">Tell me when it opens</TrackedLink>
+                <TrackedLink href="/explore" cta="soon_explore" className="btn btn-ghost">See sample pages</TrackedLink>
+              </div>
+              <p className="small muted" style={{ marginTop: 16 }}>
+                Launch prices from <b>{ghs(from)}</b> per journal. <TrackedLink href="/editions" cta="soon_pricing">See pricing</TrackedLink>
+              </p>
+            </div>
+            <div className="soon-art" aria-hidden="true">
+              <div className="soon-page one"><Image src="/images/months/june.webp" alt="" width={500} height={647} /></div>
+              <div className="soon-page two"><Image src="/images/june-coloured.webp" alt="" width={500} height={647} /></div>
+              <span className="soon-badge">Coming soon</span>
+            </div>
+          </div>
+        </section>
+        <section className="section-tight">
+          <div className="container">
+            <h2 style={{ textAlign: "center" }}>How it will work</h2>
+            <div className="grid-4" style={{ marginTop: 24 }}>
+              {STEPS.map((s, i) => (
+                <div key={s.t} className="card">
+                  <p className="eyebrow" style={{ marginBottom: 6 }}>Step {i + 1}</p>
+                  <h3 style={{ fontSize: "1.15rem" }}>{s.t}</h3>
+                  <p className="muted small" style={{ margin: 0 }}>{s.d}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      </>
+    );
+  }
+
   return (
     <>
       <section className="page-hero create-hero compact">
         <div className="container">
+          {preview && (
+            <div className="alert" role="status" style={{ marginBottom: 16, background: "#fff4d6", border: "1px solid #f1d27a" }}>
+              <b>Admin preview.</b> Ordering is closed to the public (coming soon). You can test the full flow because you&apos;re signed in.
+            </div>
+          )}
           <p className="eyebrow">Create your journal</p>
           <h1>
             Your photos. Your story. <span className="rainbow-text">Your journal.</span>

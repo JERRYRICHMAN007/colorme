@@ -10,12 +10,14 @@ import { getPricing } from "@/lib/pricing-store";
 import { ghs } from "@/lib/orders";
 import { IconArrow, IconBook, IconCamera, IconChart, IconHeart, IconPencil, IconShield, IconTarget, IconUsers } from "@/components/Icons";
 import { getContent } from "@/lib/content";
+import { ordersOpen } from "@/lib/launch";
 
 
 export default async function Home() {
   const faq = (await getContent("faq")).slice(0, 5);
   const site = await getContent("site");
   const pricing = await getPricing();
+  const open = await ordersOpen();
   const fromPrice = pricing.promo.active ? Math.min(pricing.promo.withoutPencils, pricing.withoutPencils.multi) : pricing.withoutPencils.multi;
 
   return (
@@ -32,14 +34,18 @@ export default async function Home() {
             </p>
             <div className="hero-actions">
               <TrackedLink href="/create" cta="hero_create" className="btn btn-primary">
-                Create your journal <IconArrow />
+                {open ? "Create your journal" : "Create yours: coming soon"} <IconArrow />
               </TrackedLink>
               <TrackedLink href="/explore" cta="hero_discover" className="btn btn-ghost">
                 Explore sample pages
               </TrackedLink>
             </div>
             <p className="hero-note">
-              <span className="badge badge-confirmed">Orders open</span> <span>Individual &amp; couple journals from <b>{ghs(fromPrice)}</b>. You pay only after we accept your order.</span>
+              {open ? (
+                <><span className="badge badge-confirmed">Orders open</span> <span>Individual &amp; couple journals from <b>{ghs(fromPrice)}</b>. You pay only after we accept your order.</span></>
+              ) : (
+                <><span className="badge badge-in-development">Coming soon</span> <span>Personalised individual &amp; couple journals, from <b>{ghs(fromPrice)}</b> at launch. <TrackedLink href="/early-access" cta="hero_notify">Get notified</TrackedLink></span></>
+              )}
             </p>
           </div>
           <HeroMockup />
@@ -63,7 +69,7 @@ export default async function Home() {
             <div className="grid-2">
               <div>
                 <p className="eyebrow" style={{ color: "#fff" }}>Create yours</p>
-                <h2>Order a journal made from your own photos</h2>
+                <h2>{open ? "Order a journal made from your own photos" : "Soon: a journal made from your own photos"}</h2>
                 <p className="lead" style={{ color: "rgba(255,255,255,.92)" }}>
                   Upload your photos, tell us your story and preview every page. We review your order, confirm the price, then design and print your journal.
                 </p>
@@ -73,7 +79,11 @@ export default async function Home() {
                   <li><b>Review and submit</b>. We confirm by email before you pay</li>
                 </ol>
                 <div className="hero-actions" style={{ marginBottom: 0 }}>
-                  <TrackedLink href="/create" cta="band_create" className="btn btn-primary">Start creating <IconArrow /></TrackedLink>
+                  {open ? (
+                    <TrackedLink href="/create" cta="band_create" className="btn btn-primary">Start creating <IconArrow /></TrackedLink>
+                  ) : (
+                    <TrackedLink href="/early-access" cta="band_notify" className="btn btn-primary">Tell me when it opens <IconArrow /></TrackedLink>
+                  )}
                 </div>
               </div>
               <div className="create-art">

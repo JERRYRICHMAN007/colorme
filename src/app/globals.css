@@ -1,3 +1,6 @@
+/* Font families (files come from @fontsource, imported in app/layout.tsx) */
+:root { --font-display: "Fraunces"; --font-body: "DM Sans"; --font-script: "Pacifico"; }
+
 /* ==========================================================
    Color Me: design system
    Warm ivory, cream, beige, muted blush, warm brown, sage, gold

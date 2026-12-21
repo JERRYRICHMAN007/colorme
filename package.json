@@ -12,6 +12,9 @@
         "typecheck": "tsc --noEmit"
     },
     "dependencies": {
+        "@fontsource/dm-sans": "^5.3.1",
+        "@fontsource/fraunces": "^5.3.2",
+        "@fontsource/pacifico": "^5.3.1",
         "@libsql/client": "^0.15.15",
         "@mediapipe/tasks-vision": "^1.5.0",
         "@sparticuz/chromium": "^158.0.1",

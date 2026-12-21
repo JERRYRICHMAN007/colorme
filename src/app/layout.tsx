@@ -1,11 +1,20 @@
 import { SITE_URL } from "@/lib/site";
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Fraunces, Pacifico } from "next/font/google";
+// Fonts are bundled with the site (Fontsource), so builds never depend on reaching Google Fonts.
+import "@fontsource/fraunces/latin-500.css";
+import "@fontsource/fraunces/latin-500-italic.css";
+import "@fontsource/fraunces/latin-600.css";
+import "@fontsource/fraunces/latin-600-italic.css";
+import "@fontsource/fraunces/latin-700.css";
+import "@fontsource/fraunces/latin-700-italic.css";
+import "@fontsource/fraunces/latin-800.css";
+import "@fontsource/fraunces/latin-800-italic.css";
+import "@fontsource/dm-sans/latin-400.css";
+import "@fontsource/dm-sans/latin-500.css";
+import "@fontsource/dm-sans/latin-600.css";
+import "@fontsource/dm-sans/latin-700.css";
+import "@fontsource/pacifico/latin-400.css";
 import "./globals.css";
-
-const display = Fraunces({ subsets: ["latin"], weight: ["500", "600", "700", "800"], style: ["normal", "italic"], variable: "--font-display", display: "swap" });
-const body = DM_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-body", display: "swap" });
-const script = Pacifico({ subsets: ["latin"], weight: "400", variable: "--font-script", display: "swap" });
 
 
 
@@ -30,7 +39,7 @@ export const viewport: Viewport = { themeColor: "#e8197d", width: "device-width"
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${script.variable}`}>
+    <html lang="en">
       <body>{children}</body>
     </html>
   );

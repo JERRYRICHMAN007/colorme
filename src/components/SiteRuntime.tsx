@@ -1,0 +1,96 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { createContext, useContext, useEffect, useState } from "react";
+import type { Experiment } from "@/content/defaults";
+import { assignVariant, getConsent, setConsent, track } from "@/lib/track";
+
+/* ---------- Experiments ---------- */
+
+const ExperimentsCtx = createContext<Experiment[]>([]);
+
+/** Returns the visitor's variant id for an active experiment, or "A" (control) when inactive. null until assigned on the client. */
+export function useVariant(experimentId: string): string | null {
+  const experiments = useContext(ExperimentsCtx);
+  const [variant, setVariant] = useState<string | null>(null);
+  useEffect(() => {
+    const exp = experiments.find((e) => e.id === experimentId);
+    if (!exp || !exp.active || exp.variants.length === 0) {
+      setVariant(exp?.variants[0]?.id ?? "A");
+      return;
+    }
+    const v = assignVariant(exp.id, exp.variants.map((x) => x.id));
+    setVariant(v);
+    const key = `cms_exp_seen_${exp.id}`;
+    if (!sessionStorage.getItem(key)) {
+      sessionStorage.setItem(key, "1");
+      track("experiment_exposure", { experiment: exp.id, variant: v });
+    }
+  }, [experiments, experimentId]);
+  return variant;
+}
+
+/* ---------- Runtime: pageviews, reveal animations, consent ---------- */
+
+export default function SiteRuntime({ experiments, children }: { experiments: Experiment[]; children: React.ReactNode }) {
+  const pathname = usePathname();
+  const [consent, setC] = useState<"yes" | "no" | null | "unknown">("unknown");
+
+  useEffect(() => setC(getConsent()), []);
+
+  useEffect(() => {
+    // Pre-assign active experiment variants so the pageview carries them.
+    for (const e of experiments) if (e.active && e.variants.length) assignVariant(e.id, e.variants.map((v) => v.id));
+    track("pageview");
+    if (pathname === "/explore") track("explore_page_view");
+  }, [pathname, experiments]);
+
+  useEffect(() => {
+    const els = document.querySelectorAll<HTMLElement>(".reveal:not(.in)");
+    if (!("IntersectionObserver" in window)) {
+      els.forEach((el) => el.classList.add("in"));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("in");
+            io.unobserve(e.target);
+          }
+        }),
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [pathname]);
+
+  const choose = (v: "yes" | "no") => {
+    setConsent(v);
+    setC(v);
+  };
+
+  return (
+    <ExperimentsCtx.Provider value={experiments}>
+      {children}
+      {consent === null && (
+        <div className="consent" role="dialog" aria-live="polite" aria-label="Privacy choices">
+          <p>
+            <strong>Your privacy matters.</strong> We count visits anonymously to learn what people find useful, with no advertising
+            cookies and no third-party trackers. May we also remember this device (anonymously) so we can tell when you come back?{" "}
+            <Link href="/privacy">Privacy policy</Link>
+          </p>
+          <div className="row">
+            <button className="btn btn-primary btn-sm" onClick={() => choose("yes")}>
+              Yes, that&apos;s fine
+            </button>
+            <button className="btn btn-ghost btn-sm" onClick={() => choose("no")}>
+              No thanks
+            </button>
+          </div>
+        </div>
+      )}
+    </ExperimentsCtx.Provider>
+  );
+}

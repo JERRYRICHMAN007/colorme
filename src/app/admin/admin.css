@@ -98,8 +98,13 @@ a.pill { display: inline-block; text-decoration: none; color: inherit; }
 .pw-eye:focus-visible { outline: 2px solid #e8177f; outline-offset: 2px; }
 
 
+/* side-panel parts only exist on phones */
+.drawer-head, .admin-backdrop { display: none; }
+
 /* ---------- Phones & tablets ---------- */
 @media (max-width: 900px) {
+  .drawer-head { display: flex; }
+  .admin-backdrop { display: block; }
   .admin { display: block; }
   .admin-side { position: sticky; top: 0; z-index: 50; height: auto; padding: 10px 14px; gap: 0; box-shadow: 0 6px 20px rgba(20, 8, 30, 0.18); }
   .admin-side .tagline { display: none; }
@@ -115,10 +120,24 @@ a.pill { display: inline-block; text-decoration: none; color: inherit; }
   .admin-side.open .burger { background: transparent; }
   .admin-side.open .burger::before { transform: translateY(5px) rotate(45deg); }
   .admin-side.open .burger::after { transform: translateY(-5px) rotate(-45deg); }
-  .admin-links { display: none; padding: 10px 0 6px; max-height: calc(100vh - 70px); overflow-y: auto; }
-  .admin-side.open .admin-links { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  .admin-links a { padding: 12px; background: rgba(255, 255, 255, 0.05); }
-  .admin-signout { grid-column: 1 / -1; margin-top: 8px; padding-top: 10px; border-top: 1px solid rgba(233, 221, 207, 0.15); }
+  /* side panel that slides in from the left, links stacked like tabs */
+  .admin-links {
+    position: fixed; top: 0; left: 0; bottom: 0; z-index: 80; width: min(300px, 84vw);
+    display: flex; flex-direction: column; gap: 4px; padding: 14px 12px 18px; overflow-y: auto;
+    background: #241328; box-shadow: 12px 0 40px rgba(10, 4, 16, 0.45);
+    transform: translateX(-105%); transition: transform .25s ease; visibility: hidden;
+  }
+  .admin-side.open .admin-links { transform: none; visibility: visible; }
+  .admin-backdrop { position: fixed; inset: 0; z-index: 70; background: rgba(15, 6, 20, 0.5); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .admin-side.open .admin-backdrop { opacity: 1; pointer-events: auto; }
+  .drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 12px; margin-bottom: 6px; border-bottom: 1px solid rgba(233, 221, 207, 0.15); }
+  .drawer-head svg, .drawer-head img { max-height: 30px; width: auto; }
+  .drawer-close { width: 40px !important; height: 40px; padding: 0 !important; border-radius: 12px; font-size: 1.05rem; }
+  .admin-links a { padding: 13px 14px; border-radius: 12px; border-left: 3px solid transparent; }
+  .admin-links a[aria-current="page"] { background: rgba(232, 23, 127, 0.16); border-left-color: #e8177f; color: #fff; }
+  .admin-signout { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(233, 221, 207, 0.15); }
+  body.admin-drawer-open { overflow: hidden; }
+  @media (prefers-reduced-motion: reduce) { .admin-links, .admin-backdrop { transition: none; } }
 }
 
 @media (max-width: 640px) {

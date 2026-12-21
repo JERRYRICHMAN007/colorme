@@ -177,6 +177,24 @@ CREATE TABLE IF NOT EXISTS order_photos (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+-- Customer accounts: people sign up before ordering so we know who to deliver to.
+CREATE TABLE IF NOT EXISTS customers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  last_login_at TEXT,
+  name TEXT NOT NULL,
+  email TEXT NOT NULL UNIQUE,
+  phone TEXT NOT NULL,
+  whatsapp INTEGER NOT NULL DEFAULT 1,        -- phone number is on WhatsApp
+  city TEXT,
+  address TEXT,                               -- delivery address / landmark
+  gps TEXT,                                   -- GhanaPost GPS digital address (optional)
+  password_hash TEXT NOT NULL,
+  marketing_consent INTEGER NOT NULL DEFAULT 0,
+  admin_note TEXT
+);
+
 CREATE INDEX IF NOT EXISTS idx_orders_created ON orders(created_at);
 CREATE INDEX IF NOT EXISTS idx_order_photos_order ON order_photos(order_id);
 CREATE INDEX IF NOT EXISTS idx_bookings_created ON bookings(created_at);
@@ -210,6 +228,10 @@ async function ready(): Promise<Client> {
       for (const col of ["art_url TEXT", "art_pathname TEXT", "art_status TEXT", "art_error TEXT", "art_updated_at TEXT"]) {
         await c.execute(`ALTER TABLE order_photos ADD COLUMN ${col}`).catch(() => undefined);
       }
+      for (const col of ["customer_id INTEGER", "address TEXT", "gps TEXT"]) {
+        await c.execute(`ALTER TABLE orders ADD COLUMN ${col}`).catch(() => undefined);
+      }
+      await c.execute("CREATE INDEX IF NOT EXISTS idx_orders_customer ON orders(customer_id)").catch(() => undefined);
     })().catch((e) => {
       g.__cmsReady = undefined;
       throw e;

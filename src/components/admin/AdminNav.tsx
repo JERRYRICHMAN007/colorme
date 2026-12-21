@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 const LINKS = [
   { href: "/admin", label: "Overview" },
   { href: "/admin/orders", label: "Journal orders" },
+  { href: "/admin/customers", label: "Customers" },
   { href: "/admin/pricing", label: "Printing prices" },
   { href: "/admin/research", label: "Market research" },
   { href: "/admin/responses", label: "Survey responses" },
@@ -52,7 +53,11 @@ export default function AdminNav({ email }: { email: string }) {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    document.body.classList.add("admin-drawer-open"); // stop the page scrolling behind the side panel
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.classList.remove("admin-drawer-open");
+    };
   }, [open]);
 
   const current = LINKS.find((l) => isCurrent(path, l.href))?.label ?? "Dashboard";
@@ -74,7 +79,12 @@ export default function AdminNav({ email }: { email: string }) {
         </button>
       </div>
       <p className="tagline">Founder dashboard</p>
+      <div className="admin-backdrop" aria-hidden="true" onClick={() => setOpen(false)} />
       <nav id="admin-links" className="admin-links" aria-label="Admin">
+        <div className="drawer-head">
+          <Logo tone="dark" />
+          <button type="button" className="drawer-close" aria-label="Close menu" onClick={() => setOpen(false)}>✕</button>
+        </div>
         {LINKS.map((l) => (
           <Link key={l.href} href={l.href} aria-current={isCurrent(path, l.href) ? "page" : undefined}>{l.label}</Link>
         ))}

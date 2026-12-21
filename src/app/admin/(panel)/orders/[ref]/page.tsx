@@ -69,9 +69,12 @@ export default async function OrderDetail({ params }: { params: Promise<{ ref: s
           <dl className="kv">
             <dt>Name</dt><dd>{o.name}</dd>
             <dt>Email</dt><dd><a href={`mailto:${o.email}?subject=${encodeURIComponent(`Your Color Me journal order ${o.ref}`)}`}>{o.email}</a></dd>
-            <dt>Phone</dt><dd><a href={`tel:${o.phone}`}>{o.phone}</a>{o.phone && <> · <a href={`https://wa.me/${o.phone.replace(/\D/g, "")}`} target="_blank" rel="noreferrer">WhatsApp</a></>}</dd>
+            <dt>Phone</dt><dd><a href={`tel:${o.phone}`}>{o.phone}</a>{o.phone && <> · <a href={`https://wa.me/${o.phone.replace(/\D/g, "").replace(/^0/, "233")}`} target="_blank" rel="noreferrer">WhatsApp</a></>}</dd>
             <dt>City / area</dt><dd>{o.city || "–"}</dd>
             <dt>Delivery</dt><dd>{o.delivery}</dd>
+            {o.address && (<><dt>Address</dt><dd>{o.address}</dd></>)}
+            {o.gps && (<><dt>GhanaPost GPS</dt><dd><code>{o.gps}</code></dd></>)}
+            <dt>Account</dt><dd>{o.customer_id ? <a href={`/admin/customers?q=${encodeURIComponent(o.email)}`}>Signed-up customer</a> : "No account (older order or admin test)"}</dd>
             <dt>Marketing</dt><dd>{o.marketing_consent ? "Opted in" : "No"}</dd>
             <dt>Status link</dt><dd className="small" style={{ overflowWrap: "anywhere" }}>{statusUrl(o)}</dd>
           </dl>

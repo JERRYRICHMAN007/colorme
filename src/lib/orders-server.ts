@@ -18,6 +18,9 @@ export type OrderRow = {
   phone: string | null;
   city: string | null;
   delivery: string | null;
+  address?: string | null;
+  gps?: string | null;
+  customer_id?: number | null;
   theme: string;
   details: string;
   pencils: number;
@@ -93,6 +96,7 @@ export function emailData(o: OrderRow): OrderEmailData {
     phone: o.phone,
     city: o.city,
     delivery: o.delivery,
+    address: [o.address, o.gps].filter(Boolean).join(" · ") || null,
     theme: THEMES.find((t) => t.id === o.theme)?.name || o.theme,
     pencils: !!o.pencils,
     quantity: o.quantity,

@@ -34,7 +34,9 @@ const STORE = "cm_order";
 const STEPS = ["Journal type", "Photos", "Your story", "Design & printing", "Review & submit"];
 
 type Shot = { id: string; name: string; original: string; sketch: string; blob: Blob; person: Person; img: HTMLImageElement; portrait: HTMLCanvasElement };
-type Contact = { name: string; email: string; phone: string; city: string; delivery: "delivery" | "pickup" };
+type Contact = { name: string; email: string; phone: string; city: string; address: string; gps: string; delivery: "delivery" | "pickup" };
+/** The signed-in customer's saved details (prefill the order; the email can't be changed here). */
+export type AccountDetails = { name: string; email: string; phone: string; city: string; address: string; gps: string };
 
 /** Resize in the browser so each upload is small enough to send (and fast on mobile data). */
 async function toUploadBlob(img: HTMLImageElement, max = 2200): Promise<Blob> {
@@ -52,7 +54,7 @@ async function toUploadBlob(img: HTMLImageElement, max = 2200): Promise<Blob> {
   throw new Error("That photo is too large, even after resizing.");
 }
 
-export default function OrderBuilder({ pricing }: { pricing: Pricing }) {
+export default function OrderBuilder({ pricing, account = null }: { pricing: Pricing; account?: AccountDetails | null }) {
   const [step, setStep] = useState(0);
   const [kind, setKind] = useState<OrderKind | null>(null);
   const [d, setD] = useState<OrderDetails>(EMPTY_DETAILS);
@@ -60,7 +62,16 @@ export default function OrderBuilder({ pricing }: { pricing: Pricing }) {
   const [consent, setConsent] = useState(false);
   const [pencils, setPencils] = useState(true);
   const [qty, setQty] = useState(1);
-  const [contact, setContact] = useState<Contact>({ name: "", email: "", phone: "", city: "", delivery: "delivery" });
+  const signedIn = useRef(!!account);
+  const [contact, setContact] = useState<Contact>({
+    name: account?.name || "",
+    email: account?.email || "",
+    phone: account?.phone || "",
+    city: account?.city || "",
+    address: account?.address || "",
+    gps: account?.gps || "",
+    delivery: "delivery",
+  });
   const [terms, setTerms] = useState(false);
   const [marketing, setMarketing] = useState(false);
   const [coloured, setColoured] = useState(false);
@@ -84,7 +95,7 @@ export default function OrderBuilder({ pricing }: { pricing: Pricing }) {
         const s = JSON.parse(raw);
         if (s.kind) setKind(s.kind);
         if (s.d) setD({ ...EMPTY_DETAILS, ...s.d });
-        if (s.contact) setContact((c) => ({ ...c, ...s.contact }));
+        if (s.contact) setContact((c) => (signedIn.current ? { ...c, delivery: s.contact.delivery || c.delivery } : { ...c, ...s.contact }));
         if (typeof s.pencils === "boolean") setPencils(s.pencils);
         if (s.qty) setQty(s.qty);
       }
@@ -236,6 +247,7 @@ export default function OrderBuilder({ pricing }: { pricing: Pricing }) {
   async function submit() {
     setError(null);
     if (!contact.name.trim() || !contact.email.trim() || !contact.phone.trim()) return setError("Please fill in your name, email and phone number.");
+    if (contact.delivery === "delivery" && !contact.address.trim()) return setError("Please add a delivery address or nearest landmark so we can bring your journal to you.");
     if (!terms) return setError("Please agree to the photo policy and terms to continue.");
     setBusy(true);
     try {
@@ -618,7 +630,7 @@ export default function OrderBuilder({ pricing }: { pricing: Pricing }) {
           <h3 className="bd-h3" style={{ marginTop: 0 }}>Your contact details</h3>
           <div className="od-fields">
             <div className="field"><label htmlFor="oc-name">Full name *</label><input id="oc-name" className="input" autoComplete="name" maxLength={80} value={contact.name} onChange={(e) => setContact({ ...contact, name: e.target.value })} /></div>
-            <div className="field"><label htmlFor="oc-email">Email *</label><input id="oc-email" className="input" type="email" autoComplete="email" maxLength={254} value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })} /></div>
+            <div className="field"><label htmlFor="oc-email">Email *</label><input id="oc-email" className="input" type="email" autoComplete="email" maxLength={254} value={contact.email} disabled={!!account} onChange={(e) => setContact({ ...contact, email: e.target.value })} />{account && <span className="hint">From your account.</span>}</div>
             <div className="field"><label htmlFor="oc-phone">Phone / WhatsApp *</label><input id="oc-phone" className="input" type="tel" autoComplete="tel" maxLength={30} placeholder="+233 …" value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} /></div>
             <div className="field"><label htmlFor="oc-city">City / area</label><input id="oc-city" className="input" autoComplete="address-level2" maxLength={80} placeholder="East Legon, Accra" value={contact.city} onChange={(e) => setContact({ ...contact, city: e.target.value })} /></div>
           </div>
@@ -626,7 +638,19 @@ export default function OrderBuilder({ pricing }: { pricing: Pricing }) {
             <button type="button" aria-pressed={contact.delivery === "delivery"} onClick={() => setContact({ ...contact, delivery: "delivery" })}>Deliver to me</button>
             <button type="button" aria-pressed={contact.delivery === "pickup"} onClick={() => setContact({ ...contact, delivery: "pickup" })}>I&apos;ll pick it up</button>
           </div>
-          <p className="small muted">Delivery costs are confirmed with you when we accept the order.</p>
+          {contact.delivery === "delivery" && (
+            <div className="od-fields" style={{ marginTop: 12 }}>
+              <div className="field">
+                <label htmlFor="oc-address">Delivery address or nearest landmark *</label>
+                <textarea id="oc-address" className="textarea" rows={2} maxLength={300} placeholder="House 12, Lagos Avenue, near the Shell filling station" value={contact.address} onChange={(e) => setContact({ ...contact, address: e.target.value })} />
+              </div>
+              <div className="field">
+                <label htmlFor="oc-gps">GhanaPost GPS address (optional)</label>
+                <input id="oc-gps" className="input" maxLength={20} placeholder="GA-123-4567" value={contact.gps} onChange={(e) => setContact({ ...contact, gps: e.target.value.toUpperCase() })} />
+              </div>
+            </div>
+          )}
+          <p className="small muted">Delivery costs are confirmed with you when we accept the order.{account ? " We'll save these details to your account for next time." : ""}</p>
           <label className="check" style={{ marginTop: 12 }}>
             <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} />
             <span>I agree to the <Link href="/photo-policy">photo policy</Link>, <Link href="/privacy">privacy policy</Link> and <Link href="/terms">terms</Link>. I understand this is an order request and I pay only after it&apos;s accepted.</span>

@@ -66,6 +66,7 @@ export type OrderEmailData = {
   phone: string | null;
   city: string | null;
   delivery: string | null;
+  address?: string | null;
   theme: string;
   pencils: boolean;
   quantity: number;
@@ -98,7 +99,7 @@ export function newOrderAdminEmail(o: OrderEmailData) {
     `New ${o.kind} journal order ${o.ref}`,
     `<p>A new order is waiting for your review.</p>
 <table style="font-size:14px;border-collapse:collapse;width:100%">
-${row("Customer", o.name)}${row("Email", o.email)}${row("Phone", o.phone)}${row("City / area", o.city)}${row("Delivery", o.delivery)}
+${row("Customer", o.name)}${row("Email", o.email)}${row("Phone", o.phone)}${row("City / area", o.city)}${row("Delivery", o.delivery)}${row("Address", o.address ?? null)}
 ${row("Journal", `${o.kind === "couple" ? "Couple" : "Individual"} · ${o.theme} design · ${o.pages} pages`)}
 ${row("Printing", `${o.quantity} × ${o.pencils ? "with colour pencils" : "without colour pencils"}`)}
 ${row("Price", o.priceLine)}${row("Photos", o.photoCount)}

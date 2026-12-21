@@ -33,6 +33,39 @@ export async function createSessionToken(email: string): Promise<string> {
   return `${payload}.${await hmac(payload)}`;
 }
 
+/* ---------- Customer accounts (separate cookie; a customer token is never accepted as an admin one) ---------- */
+export const CUSTOMER_COOKIE = "cm_customer";
+export const CUSTOMER_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days
+
+export async function createCustomerToken(id: number): Promise<string> {
+  const payload = b64url(enc.encode(JSON.stringify({ k: "c", c: id, x: Math.floor(Date.now() / 1000) + CUSTOMER_TTL_SECONDS })));
+  return `${payload}.${await hmac(payload)}`;
+}
+
+async function readToken(token: string | undefined | null): Promise<Record<string, unknown> | null> {
+  if (!token) return null;
+  const [payload, sig] = token.split(".");
+  if (!payload || !sig) return null;
+  const expected = await hmac(payload);
+  if (expected.length !== sig.length) return null;
+  let diff = 0;
+  for (let i = 0; i < sig.length; i++) diff |= expected.charCodeAt(i) ^ sig.charCodeAt(i);
+  if (diff !== 0) return null;
+  try {
+    const json = JSON.parse(atob(payload.replace(/-/g, "+").replace(/_/g, "/")));
+    if (typeof json.x !== "number" || json.x < Date.now() / 1000) return null;
+    return json;
+  } catch {
+    return null;
+  }
+}
+
+export async function verifyCustomerToken(token: string | undefined | null): Promise<{ id: number } | null> {
+  const json = await readToken(token);
+  if (!json || json.k !== "c" || !Number.isInteger(json.c)) return null;
+  return { id: Number(json.c) };
+}
+
 export async function verifySessionToken(token: string | undefined | null): Promise<{ email: string } | null> {
   if (!token) return null;
   const [payload, sig] = token.split(".");
@@ -45,6 +78,7 @@ export async function verifySessionToken(token: string | undefined | null): Prom
   try {
     const json = JSON.parse(atob(payload.replace(/-/g, "+").replace(/_/g, "/")));
     if (typeof json.x !== "number" || json.x < Date.now() / 1000) return null;
+    if (json.k !== undefined || typeof json.e !== "string") return null; // only admin tokens
     return { email: String(json.e) };
   } catch {
     return null;

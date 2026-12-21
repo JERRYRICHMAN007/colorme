@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { currentCustomer } from "@/lib/customers";
 import OrderBuilder from "@/components/order/OrderBuilder";
 import TrackedLink from "@/components/TrackedLink";
 import { getPricing } from "@/lib/pricing-store";
@@ -25,6 +28,7 @@ export default async function CreatePage() {
   const pricing = await getPricing();
   const from = pricing.promo.active ? Math.min(pricing.promo.withoutPencils, pricing.withoutPencils.multi) : pricing.withoutPencils.multi;
   const { allowed, preview } = await canOrder();
+  const me = await currentCustomer();
 
   if (!allowed) {
     return (
@@ -44,6 +48,13 @@ export default async function CreatePage() {
                 <TrackedLink href="/early-access" cta="soon_early_access" className="btn btn-primary">Tell me when it opens</TrackedLink>
                 <TrackedLink href="/explore" cta="soon_explore" className="btn btn-ghost">See sample pages</TrackedLink>
               </div>
+              <p className="small muted" style={{ marginTop: 12 }}>
+                {me ? (
+                  <>You&apos;re signed in as <b>{me.name}</b>, so you&apos;ll be ready to order the moment it opens.</>
+                ) : (
+                  <>Want a head start? <Link href="/account?next=/create">Create your account now</Link> and you can order the moment it opens.</>
+                )}
+              </p>
               <p className="small muted" style={{ marginTop: 16 }}>
                 Launch prices from <b>{ghs(from)}</b> per journal. <TrackedLink href="/editions" cta="soon_pricing">See pricing</TrackedLink>
               </p>
@@ -73,6 +84,10 @@ export default async function CreatePage() {
     );
   }
 
+  // Everyone who orders has an account, so we know who the journal is for and where to deliver it.
+  // (A signed-in admin can still test the flow without one.)
+  if (!me && !preview) redirect("/account?next=/create");
+
   return (
     <>
       <section className="page-hero create-hero compact">
@@ -81,6 +96,11 @@ export default async function CreatePage() {
             <div className="alert" role="status" style={{ marginBottom: 16, background: "#fff4d6", border: "1px solid #f1d27a" }}>
               <b>Admin preview.</b> Ordering is closed to the public (coming soon). You can test the full flow because you&apos;re signed in.
             </div>
+          )}
+          {me && (
+            <p className="small muted" style={{ marginBottom: 10 }}>
+              Ordering as <b>{me.name}</b> ({me.email}). <Link href="/account">My account</Link>
+            </p>
           )}
           <p className="eyebrow">Create your journal</p>
           <h1>
@@ -94,7 +114,10 @@ export default async function CreatePage() {
       </section>
       <section className="section-tight" style={{ paddingTop: 0 }}>
         <div className="container">
-          <OrderBuilder pricing={pricing} />
+          <OrderBuilder
+            pricing={pricing}
+            account={me ? { name: me.name, email: me.email, phone: me.phone, city: me.city || "", address: me.address || "", gps: me.gps || "" } : null}
+          />
         </div>
       </section>
     </>

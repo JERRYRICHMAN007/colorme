@@ -760,3 +760,35 @@ h2 { margin-bottom: 0.45em; }
 .soon-page.two { right: 2%; top: 40px; transform: rotate(5deg); }
 .soon-badge { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%) rotate(-3deg); background: linear-gradient(135deg, #e8197d, #8e4dd8); color: #fff; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; font-size: .9rem; padding: 12px 22px; border-radius: 999px; box-shadow: 0 12px 26px rgba(142, 22, 100, 0.35); white-space: nowrap; }
 @media (max-width: 760px) { .soon-art { min-height: 0; aspect-ratio: 1 / 0.95; margin-top: 12px; } }
+
+/* ---------- Customer accounts ---------- */
+.account-card { padding: 22px; }
+.account-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; margin-bottom: 18px; border-radius: 999px; background: #f6eef5; }
+.account-tabs button { min-height: 44px; border: 0; border-radius: 999px; background: transparent; font: inherit; font-weight: 700; color: #6b4f63; cursor: pointer; }
+.account-tabs button[aria-selected="true"] { background: #fff; color: #c2106a; box-shadow: 0 4px 14px rgba(120, 30, 90, 0.12); }
+.account-tabs button:focus-visible { outline: 3px solid #ffc83d; outline-offset: 2px; }
+.pw-field { position: relative; }
+.pw-field .input { width: 100%; padding-right: 70px; }
+.pw-toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); min-height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: #c2106a; font: inherit; font-weight: 700; font-size: .82rem; cursor: pointer; }
+.pw-toggle:hover { background: #fff0f7; }
+.account-perks { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 12px; }
+.account-perks li { padding: 12px 14px 12px 40px; border-radius: 14px; background: rgba(255, 255, 255, 0.7); position: relative; }
+.account-perks li::before { content: "✓"; position: absolute; left: 14px; top: 11px; color: #e8197d; font-weight: 800; }
+.account-orders { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.account-orders a { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px; border-radius: 14px; border: 1px solid #f0dbe8; background: #fff; color: inherit; text-decoration: none; }
+.account-orders a:hover { border-color: #f3a6cb; }
+.account-orders .badge { flex: none; }
+.header-account { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.nav-cta .header-account { width: 42px; height: 42px; justify-content: center; border-radius: 50%; color: #c2106a; background: rgba(255, 255, 255, 0.8); border: 1px solid #f3cde0; }
+.nav-cta .header-account:hover { background: #fff0f7; }
+@media (max-width: 1080px) { .nav-cta .header-account.desktop-only { display: none; } }
+
+.account-layout { display: grid; grid-template-columns: 1fr minmax(0, 480px); grid-template-areas: "intro form" "perks form"; gap: 0 48px; align-items: start; }
+.account-intro { grid-area: intro; }
+.account-form { grid-area: form; }
+.account-layout .account-perks { grid-area: perks; }
+@media (max-width: 900px) {
+  .account-layout { grid-template-columns: 1fr; grid-template-areas: "intro" "form" "perks"; }
+  .account-intro .lead { margin-bottom: 18px; }
+  .account-layout .account-perks { margin-top: 26px; }
+}

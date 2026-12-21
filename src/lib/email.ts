@@ -1,3 +1,4 @@
+import { SITE_URL } from "./site";
 import "server-only";
 
 /**
@@ -36,7 +37,7 @@ export async function sendEmail(to: string, subject: string, html: string, reply
 }
 
 export const notifyAddress = () => process.env.ORDER_NOTIFY_EMAIL || process.env.ADMIN_EMAIL || "";
-export const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+export const siteUrl = () => SITE_URL;
 
 /* ---------------- templates ---------------- */
 

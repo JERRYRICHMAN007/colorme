@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, Fraunces, Pacifico } from "next/font/google";
 import "./globals.css";
@@ -6,7 +7,7 @@ const display = Fraunces({ subsets: ["latin"], weight: ["500", "600", "700", "80
 const body = DM_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-body", display: "swap" });
 const script = Pacifico({ subsets: ["latin"], weight: "400", variable: "--font-script", display: "swap" });
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "Color Me",
-    images: [{ url: "/images/og-image.jpg", width: 1200, height: 630, alt: "Color Me personalised colouring journal" }],
+    images: [{ url: "/images/og-image.jpg?v=2", width: 1200, height: 630, alt: "Color Me personalised colouring journal" }],
   },
   twitter: { card: "summary_large_image" },
 };

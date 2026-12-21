@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { preparePortrait } from "@/lib/portrait";
 
 export type ArtPhoto = { id: number; position: number; label: string; status: string | null; error: string | null; version: string | null };
 
@@ -13,16 +14,31 @@ export default function ArtworkPanel({ ref_, photos, enabled, model }: { ref_: s
   const [errors, setErrors] = useState<Record<number, string>>({});
   const [note, setNote] = useState("");
   const [running, setRunning] = useState(false);
+  const [quality, setQuality] = useState<"standard" | "best">("standard");
+
+  /** Head-and-chest crop on a white background (same as the journal portraits): gives the AI a bigger face to copy. */
+  async function croppedPhoto(photoId: number): Promise<string | undefined> {
+    try {
+      const img = new Image();
+      img.src = `/api/admin/orders/${ref_}/photo/${photoId}`;
+      await img.decode();
+      const { canvas } = await preparePortrait(img, 1024);
+      return canvas.toDataURL("image/jpeg", 0.9);
+    } catch {
+      return undefined; // the server falls back to the original photo
+    }
+  }
   const done = photos.filter((p) => p.status === "done").length;
 
   async function call(photoId: number, action?: "clear") {
     setBusy((b) => ({ ...b, [photoId]: true }));
     setErrors((e) => ({ ...e, [photoId]: "" }));
     try {
+      const image = action ? undefined : await croppedPhoto(photoId);
       const res = await fetch(`/api/admin/orders/${ref_}/artwork`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ photoId, note, action }),
+        body: JSON.stringify({ photoId, note, action, image, quality }),
       });
       const json = await res.json().catch(() => ({ ok: false, error: `Server error ${res.status}` }));
       if (!json.ok) setErrors((e) => ({ ...e, [photoId]: json.error || "Failed" }));
@@ -49,7 +65,7 @@ export default function ArtworkPanel({ ref_, photos, enabled, model }: { ref_: s
           <h3 style={{ margin: 0 }}>Print artwork ({done} of {photos.length} ready)</h3>
           <p className="small muted" style={{ margin: "4px 0 0", maxWidth: 640 }}>
             AI redraws each photo as colouring-book line art. Check every portrait, regenerate any you don&apos;t like, then download the PDF.
-            Photos without artwork print with the automatic sketch. Cloudflare&apos;s free allowance covers roughly 80 images a day (resets at midnight UTC).
+            Photos without artwork print with the automatic sketch. Free Cloudflare allowance: about 80 images a day on Standard, or about 6 a day on Best likeness (resets at midnight UTC).
           </p>
         </div>
         {enabled && photos.length > 0 && (
@@ -63,6 +79,16 @@ export default function ArtworkPanel({ ref_, photos, enabled, model }: { ref_: s
         <div className="alert alert-error" style={{ marginTop: 12 }}>
           Artwork generation is off. Add <code>CLOUDFLARE_ACCOUNT_ID</code> and <code>CLOUDFLARE_API_TOKEN</code> (free Cloudflare account, Workers AI) to the environment and restart the site.
         </div>
+      )}
+
+      {enabled && (
+        <label className="small" style={{ display: "grid", gap: 6, marginTop: 12 }}>
+          Quality
+          <select className="input" value={quality} onChange={(e) => setQuality(e.target.value as "standard" | "best")}>
+            <option value="standard">Standard (about 80 free images a day)</option>
+            <option value="best">Best likeness (slower, about 6 free images a day)</option>
+          </select>
+        </label>
       )}
 
       {enabled && (

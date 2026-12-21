@@ -16,6 +16,7 @@ import { readFile, saveFile } from "./storage";
 
 export const DEFAULT_IMAGE_MODEL = "gemini-nano-banana-3";
 export const DEFAULT_CF_MODEL = "@cf/black-forest-labs/flux-2-klein-4b";
+export const BEST_CF_MODEL = "@cf/black-forest-labs/flux-2-klein-9b";
 const cfReady = () => !!(process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN);
 const geminiReady = () => !!process.env.GEMINI_API_KEY;
 export function artworkEngine(): "cloudflare" | "gemini" | null {
@@ -31,19 +32,16 @@ const model = () => process.env.GEMINI_IMAGE_MODEL || DEFAULT_IMAGE_MODEL;
 
 export type ArtResult = { ok: true; status: "done" } | { ok: false; error: string };
 
+// Tested on real customer-style photos: short "edit this photo" wording keeps the likeness best.
+// Never list accessories (glasses, earrings…) here: the model then adds them to everyone.
 function prompt(people: "one" | "two", note: string) {
-  const who =
-    people === "two"
-      ? "the two people in this photo, side by side, as a loving couple portrait"
-      : "the person in this photo as a portrait from the head to the chest or waist";
+  const who = people === "two" ? "the same two people, side by side, as a couple portrait" : "the same person, head and chest portrait";
   return [
-    `Redraw ${who} as a black-and-white colouring-book illustration for an adult colouring journal.`,
-    "Keep each face clearly recognisable: the same face shape, eyes, nose, lips, skin features, expression, hairstyle, glasses and jewellery.",
-    "Keep the same clothes, and redraw any pattern on them (for example flowers or checks) as clean outlined shapes that can be coloured in.",
-    "Style: crisp, confident black ink outlines of even weight, smooth curves, detailed but uncluttered, like a premium hand-drawn colouring page.",
-    "No grey shading, no solid black fills except small areas such as pupils or very dark hair texture lines, no colour, no text, no border.",
-    "Pure white background. Remove the original background completely. Centre the subject, leave a little space around it, portrait orientation.",
-    note ? `Extra instructions from our designer: ${note}` : "",
+    `Turn this photo into a black and white colouring book line drawing of ${who}.`,
+    "Keep the exact face, facial features, skin, hairstyle, expression, pose and outfit exactly as in the photo, including any pattern on the clothes as outlined shapes.",
+    "Do not add glasses, jewellery or anything that is not in the photo.",
+    "Clean confident black outlines only, no shading, no grey, no colour, no text, no border. Plain white background.",
+    note ? `Also: ${note}` : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -91,13 +89,13 @@ async function callGemini(image: Buffer, mimeType: string, text: string): Promis
 type CfResponse = { success?: boolean; result?: { image?: string }; image?: string; errors?: { code?: number; message?: string }[] };
 
 /** Cloudflare Workers AI, FLUX.2: prompt + reference photo in, base64 image out. */
-async function callCloudflare(image: Buffer, mimeType: string, text: string): Promise<{ data: Buffer; mimeType: string } | { error: string }> {
+async function callCloudflare(image: Buffer, mimeType: string, text: string, best = false): Promise<{ data: Buffer; mimeType: string } | { error: string }> {
   const form = new FormData();
   form.append("prompt", text);
   form.append("input_image_0", new Blob([new Uint8Array(image)], { type: mimeType }), mimeType.includes("png") ? "photo.png" : "photo.jpg");
   form.append("width", "768");
   form.append("height", "1024");
-  const modelId = process.env.CLOUDFLARE_IMAGE_MODEL || DEFAULT_CF_MODEL;
+  const modelId = best ? BEST_CF_MODEL : process.env.CLOUDFLARE_IMAGE_MODEL || DEFAULT_CF_MODEL;
   const url = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(process.env.CLOUDFLARE_ACCOUNT_ID!)}/ai/run/${modelId}`;
   let res: Response;
   try {
@@ -121,7 +119,7 @@ async function callCloudflare(image: Buffer, mimeType: string, text: string): Pr
 }
 
 /** Generates (or regenerates) the artwork for one order photo and stores it. */
-export async function generateArtwork(ref: string, photoId: number, note = ""): Promise<ArtResult> {
+export async function generateArtwork(ref: string, photoId: number, note = "", opts: { crop?: Buffer; best?: boolean } = {}): Promise<ArtResult> {
   const engine = artworkEngine();
   if (!engine) return { ok: false, error: "Artwork isn't set up yet: add CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN (free) to the environment." };
   const row = await get<{ id: number; url: string; position: number; person: string | null; content_type: string | null; kind: string }>(
@@ -134,8 +132,10 @@ export async function generateArtwork(ref: string, photoId: number, note = ""): 
   if (!file) return { ok: false, error: "The original photo is missing from storage." };
 
   const people = row.kind === "couple" && row.person === "both" ? "two" : "one";
-  const call = engine === "cloudflare" ? callCloudflare : callGemini;
-  const out = await call(await toBuffer(file.body), file.contentType || row.content_type || "image/jpeg", prompt(people, note.slice(0, 500)));
+  const source = opts.crop || (await toBuffer(file.body));
+  const type = opts.crop ? "image/jpeg" : file.contentType || row.content_type || "image/jpeg";
+  const text = prompt(people, note.slice(0, 500));
+  const out = engine === "cloudflare" ? await callCloudflare(source, type, text, opts.best) : await callGemini(source, type, text);
   if ("error" in out) {
     // A failed regeneration keeps any artwork that already worked.
     await run(

@@ -18,7 +18,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ ref: string }>
   const order = await getOrder(ref);
   if (!order) return Response.json({ ok: false, error: "Order not found" }, { status: 404 });
 
-  const body = (await req.json().catch(() => ({}))) as { photoId?: unknown; note?: unknown; action?: unknown };
+  const body = (await req.json().catch(() => ({}))) as { photoId?: unknown; note?: unknown; action?: unknown; image?: unknown; quality?: unknown };
   const photoId = Number(body.photoId);
   if (!Number.isInteger(photoId) || photoId <= 0) return Response.json({ ok: false, error: "Missing photo" }, { status: 400 });
 
@@ -27,7 +27,13 @@ export async function POST(req: Request, ctx: { params: Promise<{ ref: string }>
     return Response.json({ ok: true });
   }
   const note = typeof body.note === "string" ? body.note.trim() : "";
-  const result = await generateArtwork(ref, photoId, note);
+  // optional head-and-chest crop made in the admin's browser (JPEG data URL, max ~3 MB)
+  let crop: Buffer | undefined;
+  if (typeof body.image === "string") {
+    const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(body.image);
+    if (m && m[2].length < 4_000_000) crop = Buffer.from(m[2], "base64");
+  }
+  const result = await generateArtwork(ref, photoId, note, { crop, best: body.quality === "best" });
   if (result.ok) {
     await run(
       "UPDATE orders SET admin_note = trim(coalesce(admin_note, '') || char(10) || ?) WHERE id = ?",

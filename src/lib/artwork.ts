@@ -1,6 +1,10 @@
 ﻿import "server-only";
 import { get, run } from "./db";
 import { readFile, saveFile } from "./storage";
+import { STYLE_REF_JPEG_BASE64 } from "./art-style-ref";
+
+/** A portrait from the sample journal, sent as image 2 so the model copies the drawing style. */
+const styleRef = () => Buffer.from(STYLE_REF_JPEG_BASE64, "base64");
 
 /**
  * Turns a customer photo into colouring-book line art with an AI image model.
@@ -32,19 +36,33 @@ const model = () => process.env.GEMINI_IMAGE_MODEL || DEFAULT_IMAGE_MODEL;
 
 export type ArtResult = { ok: true; status: "done" } | { ok: false; error: string };
 
-// Tested on real customer-style photos: short "edit this photo" wording keeps the likeness best.
-// Never list accessories (glasses, earrings…) here: the model then adds them to everyone.
-function prompt(people: "one" | "two", note: string) {
-  const who = people === "two" ? "the same two people, side by side, as a couple portrait" : "the same person, head and chest portrait";
-  return [
-    `Turn this photo into a black and white colouring book line drawing of ${who}.`,
-    "Keep the exact face, facial features, skin, hairstyle, expression, pose and outfit exactly as in the photo, including any pattern on the clothes as outlined shapes.",
-    "Do not add glasses, jewellery or anything that is not in the photo.",
-    "Clean confident black outlines only, no shading, no grey, no colour, no text, no border. Plain white background.",
-    note ? `Also: ${note}` : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
+// Tested on real customer photos (Dec 2026):
+// - Standard (small model): the style described in words. Showing it the sample portrait made it copy that
+//   person's face, glasses and earrings, so the small model never gets the example.
+// - Best likeness (larger model): the sample portrait as image 2 gives the fine ink hatching of the printed journal
+//   while keeping the customer's face.
+// Never ask for accessories generally (glasses, earrings…): the model then adds them to everyone.
+const STYLE =
+  "bold confident black ink outlines of varied weight, high contrast, hair drawn in solid black with fine texture lines, " +
+  "detailed expressive eyes, eyebrows, nose and lips with small fine ink hatching strokes for shape, crisp clothing folds, " +
+  "like a premium hand-inked adult colouring book portrait";
+
+function prompt(people: "one" | "two", note: string, withExample: boolean) {
+  const who = people === "two" ? "the two people" : "the person";
+  const framing = people === "two" ? "side by side, couple portrait from the head to the chest" : "head and chest portrait";
+  const keep =
+    `Keep the real face of ${who}: the same face shape, ethnicity, features, hairstyle, expression, pose and outfit exactly, including any pattern on the clothes as outlined shapes. ` +
+    "Do not change or lighten the face. Add nothing that is not in the photo. " +
+    "Skin and clothes stay white inside black outlines so they can be coloured in. Pure white background, no grey fills, no colour, no text, no border.";
+  const lines = withExample
+    ? [
+        `Draw ${who} from image 1 as a black and white colouring book ${framing} in exactly the same art style as image 2: ${STYLE}.`,
+        "Image 2 is only a style example: do not copy its person, face, hair, glasses, earrings, watch or pose.",
+        keep,
+      ]
+    : [`Turn this photo into a black and white colouring book line drawing of ${who}, ${framing}. Style: ${STYLE}.`, keep];
+  if (note) lines.push(`Also: ${note}`);
+  return lines.join(" ");
 }
 
 async function toBuffer(body: ReadableStream<Uint8Array> | Buffer): Promise<Buffer> {
@@ -64,7 +82,7 @@ async function callGemini(image: Buffer, mimeType: string, text: string): Promis
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY! },
     body: JSON.stringify({
-      contents: [{ role: "user", parts: [{ text }, { inlineData: { mimeType, data: image.toString("base64") } }] }],
+      contents: [{ role: "user", parts: [{ text }, { inlineData: { mimeType, data: image.toString("base64") } }, { inlineData: { mimeType: "image/jpeg", data: STYLE_REF_JPEG_BASE64 } }] }],
       generationConfig: {
         responseModalities: ["TEXT", "IMAGE"],
         imageConfig: { aspectRatio: "3:4", imageSize: process.env.GEMINI_IMAGE_SIZE || "2K" },
@@ -93,6 +111,7 @@ async function callCloudflare(image: Buffer, mimeType: string, text: string, bes
   const form = new FormData();
   form.append("prompt", text);
   form.append("input_image_0", new Blob([new Uint8Array(image)], { type: mimeType }), mimeType.includes("png") ? "photo.png" : "photo.jpg");
+  if (best) form.append("input_image_1", new Blob([new Uint8Array(styleRef())], { type: "image/jpeg" }), "style.jpg");
   form.append("width", "768");
   form.append("height", "1024");
   const modelId = best ? BEST_CF_MODEL : process.env.CLOUDFLARE_IMAGE_MODEL || DEFAULT_CF_MODEL;
@@ -118,6 +137,32 @@ async function callCloudflare(image: Buffer, mimeType: string, text: string, bes
   return { error: `Cloudflare error ${res.status}: ${msg}` };
 }
 
+/**
+ * Print clean-up: pure black lines on white (removes any tint, light grey wash and JPEG noise).
+ * Returns how much of the page was colour or mid-grey, so a bad result can be retried.
+ */
+async function cleanUp(img: Buffer): Promise<{ data: Buffer; mimeType: string; colour: number; grey: number } | null> {
+  try {
+    const sharp = (await import("sharp")).default;
+    const { data, info } = await sharp(img).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    let colour = 0, grey = 0;
+    const n = info.width * info.height;
+    const out = Buffer.alloc(n);
+    for (let i = 0; i < n; i++) {
+      const R = data[i * 3], G = data[i * 3 + 1], B = data[i * 3 + 2];
+      const max = Math.max(R, G, B), min = Math.min(R, G, B);
+      if (max - min > 60) colour++;
+      const l = 0.299 * R + 0.587 * G + 0.114 * B;
+      if (l > 70 && l < 190) grey++;
+      out[i] = l >= 215 ? 255 : l <= 45 ? 0 : Math.round(((l - 45) / 170) * 255); // whiten wash, deepen ink
+    }
+    const png = await sharp(out, { raw: { width: info.width, height: info.height, channels: 1 } }).png({ compressionLevel: 9 }).toBuffer();
+    return { data: png, mimeType: "image/png", colour: colour / n, grey: grey / n };
+  } catch {
+    return null; // image library unavailable: keep the model's image as it is
+  }
+}
+
 /** Generates (or regenerates) the artwork for one order photo and stores it. */
 export async function generateArtwork(ref: string, photoId: number, note = "", opts: { crop?: Buffer; best?: boolean } = {}): Promise<ArtResult> {
   const engine = artworkEngine();
@@ -134,8 +179,22 @@ export async function generateArtwork(ref: string, photoId: number, note = "", o
   const people = row.kind === "couple" && row.person === "both" ? "two" : "one";
   const source = opts.crop || (await toBuffer(file.body));
   const type = opts.crop ? "image/jpeg" : file.contentType || row.content_type || "image/jpeg";
-  const text = prompt(people, note.slice(0, 500));
-  const out = engine === "cloudflare" ? await callCloudflare(source, type, text, opts.best) : await callGemini(source, type, text);
+  const withExample = engine === "gemini" || !!opts.best;
+  const text = prompt(people, note.slice(0, 500), withExample);
+  const run1 = (t: string) => (engine === "cloudflare" ? callCloudflare(source, type, t, opts.best) : callGemini(source, type, t));
+  let out = await run1(text);
+  if (!("error" in out)) {
+    let clean = await cleanUp(out.data);
+    // colour kept or big grey fills: try once more with a firmer instruction, keep the better one
+    if (clean && (clean.colour > 0.03 || clean.grey > 0.35)) {
+      const again = await run1(text + " Absolutely no colour and no grey or black filled areas: only black outlines on white.");
+      if (!("error" in again)) {
+        const c2 = await cleanUp(again.data);
+        if (c2 && c2.colour + c2.grey < clean.colour + clean.grey) clean = c2;
+      }
+    }
+    if (clean) out = { data: clean.data, mimeType: clean.mimeType };
+  }
   if ("error" in out) {
     // A failed regeneration keeps any artwork that already worked.
     await run(

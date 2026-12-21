@@ -6,9 +6,9 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 const LINKS = [
+  { href: "/admin", label: "Overview" },
   { href: "/admin/orders", label: "Journal orders" },
   { href: "/admin/pricing", label: "Printing prices" },
-  { href: "/admin", label: "Overview" },
   { href: "/admin/research", label: "Market research" },
   { href: "/admin/responses", label: "Survey responses" },
   { href: "/admin/signups", label: "Early access" },

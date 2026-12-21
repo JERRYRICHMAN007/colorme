@@ -22,7 +22,7 @@ export default function ArtworkPanel({ ref_, photos, enabled, model }: { ref_: s
       const img = new Image();
       img.src = `/api/admin/orders/${ref_}/photo/${photoId}`;
       await img.decode();
-      const { canvas } = await preparePortrait(img, 1024);
+      const { canvas } = await preparePortrait(img, 1024, { levels: false, matte: false }); // the untouched photo (crop only) keeps the likeness best
       return canvas.toDataURL("image/jpeg", 0.9);
     } catch {
       return undefined; // the server falls back to the original photo

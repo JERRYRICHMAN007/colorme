@@ -86,7 +86,7 @@ function fallbackBox(W: number, H: number): Box {
 export type PreparedPortrait = { canvas: HTMLCanvasElement; detected: boolean };
 
 /** Prepare a photo for sketching. `out` is the long edge of the result in pixels. */
-export async function preparePortrait(img: HTMLImageElement, out = 1400): Promise<PreparedPortrait> {
+export async function preparePortrait(img: HTMLImageElement, out = 1400, opts: { levels?: boolean; matte?: boolean } = {}): Promise<PreparedPortrait> {
   const W = img.naturalWidth, H = img.naturalHeight;
   // detection runs on a smaller copy for speed
   const ds = Math.min(1, 1024 / Math.max(W, H));
@@ -134,7 +134,7 @@ export async function preparePortrait(img: HTMLImageElement, out = 1400): Promis
 
   // person weight per output pixel (1 = person, 0 = background)
   const weight = new Float32Array(cw * ch).fill(1);
-  if (mask) {
+  if (mask && opts.matte !== false) {
     const mw = small.width, mh = small.height;
     for (let y = 0; y < ch; y++) {
       const sy = Math.min(mh - 1, Math.max(0, Math.round((box.y + (y / ch) * box.h) * ds)));
@@ -157,13 +157,13 @@ export async function preparePortrait(img: HTMLImageElement, out = 1400): Promis
     n++;
   }
   let lo = 0, hi = 255;
-  if (n > 100) {
+  if (n > 100 && opts.levels !== false) {
     let acc = 0;
     for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc > n * 0.02) { lo = v; break; } }
     acc = 0;
     for (let v = 255; v >= 0; v--) { acc += hist[v]; if (acc > n * 0.02) { hi = v; break; } }
   }
-  const span = Math.max(40, hi - lo);
+  const span = opts.levels === false ? 255 : Math.max(40, hi - lo);
   for (let i = 0; i < cw * ch; i++) {
     const k = weight[i];
     for (let j = 0; j < 3; j++) {

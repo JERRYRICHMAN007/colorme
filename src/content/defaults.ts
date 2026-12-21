@@ -79,7 +79,7 @@ export type ContentMap = {
 
 export const DEFAULT_CONTENT: ContentMap = {
   site: {
-    brandName: "Colour My Story",
+    brandName: "Color Me",
     tagline: "Your life is a story. Plan it, live it, colour it and remember it.",
     philosophy: "Your life is a story. Plan it, live it, colour it and remember it.",
     journalYear: 2027,
@@ -162,7 +162,7 @@ export const DEFAULT_CONTENT: ContentMap = {
     { id: "used_before", type: "single", prompt: "Have you ever used a planner, journal or diary?", options: ["Yes, regularly", "Yes, now and then", "I tried but stopped", "Never"], required: true },
     { id: "frequency", type: "single", prompt: "How often do (or did) you use one?", options: ["Daily", "A few times a week", "Weekly", "Monthly", "Rarely"] },
     { id: "use_for", type: "multi", prompt: "What do you use it for?", help: "Choose all that apply.", options: ["Goal setting", "Daily planning", "Gratitude", "Prayer & spiritual notes", "Money & budgeting", "Memories", "Colouring & creativity", "Work or study"], allowOther: true },
-    { id: "features", type: "multi", prompt: "Which Colour My Story features interest you most?", help: "Choose up to as many as you like.", options: ["Illustrated monthly pages", "My photos as colouring sketches", "Monthly goals across life areas", "Savings calendar", "Year-end % review", "Gratitude corner", "Letter to myself", "Memories pages"], required: true },
+    { id: "features", type: "multi", prompt: "Which Color Me features interest you most?", help: "Choose up to as many as you like.", options: ["Illustrated monthly pages", "My photos as colouring sketches", "Monthly goals across life areas", "Savings calendar", "Year-end % review", "Gratitude corner", "Letter to myself", "Memories pages"], required: true },
     { id: "format", type: "single", prompt: "Would you prefer a printed journal, a digital journal or both?", options: ["Printed", "Digital", "Both"], required: true },
     { id: "portrait", type: "single", prompt: "Would you like your own photographs turned into colouring sketches?", options: ["Yes, that's what excites me", "Maybe, depends on the price", "No, not for me"] },
     { id: "monthly_trackers", type: "single", prompt: "Would you use monthly goal trackers?", options: ["Yes", "Maybe", "No"] },
@@ -177,13 +177,14 @@ export const DEFAULT_CONTENT: ContentMap = {
   ],
 
   faq: [
-    { q: "Can I buy the journal now?", a: "Not yet. We are still shaping the first edition with feedback from people like you. Join early access and you'll be the first to know when orders open. We will never take payment before we can clearly tell you what you're buying and when it ships." },
-    { q: "How do my photos become colouring sketches?", a: "When personalised orders open, you will choose the photos you want and we turn them into clean black-and-white line art suitable for colouring. You can try a quick preview on the Personalise page. That preview runs entirely on your device and nothing is uploaded." },
-    { q: "What happens to my photos?", a: "For the website preview, nothing: your photo never leaves your phone or computer. For future orders, photos will be used only to create your journal and deleted after your order is complete, as described in our Photo & Data Policy." },
-    { q: "Will there be a digital version?", a: "We're testing interest in a digital printable version. Tell us in the survey whether you'd prefer printed, digital or both." },
+    { q: "Can I order a journal now?", a: "Yes. Go to Create Your Journal, choose an individual or couple journal, upload your photos and tell us your story. We review every order and email you to confirm the final price and next steps. You pay only after we accept your order." },
+    { q: "How do my photos become colouring sketches?", a: "You'll see a sketch preview of every photo while you create your order. After we accept it, our designers turn your photos into clean black-and-white portraits for colouring and place them on your cover and monthly pages." },
+    { q: "Do I get a PDF or digital copy?", a: "No. Color Me is a printed journal. The preview on the website shows you how your design will look, and once you're happy and we accept your order, we print your journal and deliver it to you (or you pick it up). We don't send downloadable files." },
+    { q: "What happens to my photos?", a: "They're stored privately and used only to make your journal. Only our team can see them, and we delete them after your order is complete, as described in our Photo & Data Policy." },
+    { q: "How many photos can I upload?", a: "Up to 12 photos of one person for an individual journal, or up to 6 photos of the two of you for a couple journal. Fewer photos is fine: the months share them." },
     { q: "Do you deliver outside Ghana?", a: "We're based in Ghana and are exploring international delivery. Tell us your country when you join early access so we can plan for it." },
-    { q: "Is the journal dated or undated?", a: "The first concept is a dated 2027 journal. We're asking whether people would prefer an undated version, so please share your preference in the survey." },
-    { q: "How much will it cost?", a: "Prices are not final. We're asking visitors what feels fair before we confirm anything, and confirmed prices will be shown clearly in Ghana cedis and US dollars." },
+    { q: "Is the journal dated or undated?", a: "Your choice. Pick a year and a starting month, or choose undated so you can start any time." },
+    { q: "How much does it cost?", a: "Printing starts from GH₵35 per journal without colour pencils (GH₵30 during our launch promo). See the Pricing page for every option. Delivery is confirmed with you separately." },
   ],
 
   experiments: [

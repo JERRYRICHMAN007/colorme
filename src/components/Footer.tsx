@@ -2,18 +2,18 @@ import Link from "next/link";
 import { getContent } from "@/lib/content";
 import { BrandMark } from "./Header";
 
-export default function Footer() {
-  const site = getContent("site");
+export default async function Footer() {
+  const site = await getContent("site");
   return (
     <footer className="site-footer">
       <div className="container">
         <div className="footer-grid">
           <div>
-            <Link href="/" className="brand" aria-label="Colour My Story home">
-              <BrandMark />
+            <Link href="/" className="brand" aria-label="Color Me home">
+              <BrandMark tone="dark" />
             </Link>
-            <p style={{ marginTop: 16, maxWidth: 320, color: "#cdbcaa" }}>{site.philosophy}</p>
-            <p className="small" style={{ color: "#bba999" }}>
+            <p style={{ marginTop: 16, maxWidth: 320, color: "#eadff0" }}>{site.philosophy}</p>
+            <p className="small" style={{ color: "#c9b8d2" }}>
               A product in development, shaped together with our community.
             </p>
           </div>
@@ -21,6 +21,7 @@ export default function Footer() {
             <h4>The Journal</h4>
             <ul>
               <li><Link href="/explore">Explore sample pages</Link></li>
+              <li><Link href="/create">Create your journal</Link></li>
               <li><Link href="/personalise">Personalisation</Link></li>
               <li><Link href="/editions">Editions & pricing</Link></li>
               <li><Link href="/early-access">Early access</Link></li>

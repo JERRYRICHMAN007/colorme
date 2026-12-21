@@ -9,6 +9,7 @@ const TABLES: Record<string, { table: string; country: boolean; format?: string 
   feedback: { table: "feedback", country: true },
   contact: { table: "contact_messages", country: false },
   edition_interest: { table: "edition_interest", country: true },
+  bookings: { table: "bookings", country: true },
   events: { table: "events", country: false },
 };
 
@@ -34,12 +35,12 @@ export async function GET(req: Request) {
   if (f.to) { parts.push("created_at <= ?"); params.push(`${f.to} 23:59:59`); }
   if (cfg.country && f.country) { parts.push("country = ?"); params.push(f.country); }
   if (cfg.format && f.format) { parts.push(`${cfg.format} = ?`); params.push(f.format); }
-  const rows = all<Record<string, unknown>>(`SELECT * FROM ${cfg.table} ${parts.length ? `WHERE ${parts.join(" AND ")}` : ""} ORDER BY id`, ...params);
+  const rows = await all<Record<string, unknown>>(`SELECT * FROM ${cfg.table} ${parts.length ? `WHERE ${parts.join(" AND ")}` : ""} ORDER BY id`, ...params);
 
   let header: string[];
   let lines: string[];
   if (type === "survey") {
-    const qs = getContent("survey");
+    const qs = await getContent("survey");
     const cols: string[] = [];
     for (const q of qs) {
       if (q.type === "price-test") cols.push(`${q.id}_price`, `${q.id}_answer`);
@@ -67,7 +68,7 @@ export async function GET(req: Request) {
   return new Response(csv, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="colourmystory-${type}-${stamp}.csv"`,
+      "Content-Disposition": `attachment; filename="colorme-${type}-${stamp}.csv"`,
       "Cache-Control": "no-store",
     },
   });

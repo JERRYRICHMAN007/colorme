@@ -13,7 +13,7 @@ const HELP: Record<string, string> = {
 
 export default async function ContentPage({ searchParams }: { searchParams: Promise<{ key?: string }> }) {
   const { key } = await searchParams;
-  const content = getAllContent();
+  const content = await getAllContent();
   const active = (CONTENT_KEYS as string[]).includes(key || "") ? (key as keyof typeof content) : "editions";
   return (
     <>

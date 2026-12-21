@@ -3,11 +3,11 @@ import { audience, experimentStats, filterOptions, funnel, interest, parseFilter
 
 export default async function Overview({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
   const f = parseFilters(await searchParams);
-  const a = audience(f);
-  const fn = funnel(f);
-  const i = interest(f);
-  const exps = experimentStats(f);
-  const { countries } = filterOptions();
+  const a = await audience(f);
+  const fn = await funnel(f);
+  const i = await interest(f);
+  const exps = await experimentStats(f);
+  const { countries } = await filterOptions();
   const top = fn.steps[0].n || 1;
 
   return (
@@ -21,6 +21,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
         <Kpi label="Returning visitors" value={a.returning} sub={`of ${a.withId} who allowed tracking`} />
         <Kpi label="Survey responses" value={fn.steps[3].n} sub={`${pct(fn.completionRate)} completion rate`} />
         <Kpi label="Early-access sign-ups" value={i.signups} sub={`${pct(fn.visitorToSignup, 1)} of visitors · ${i.optedIn} opted into email`} />
+        <Kpi label="Journal bookings" value={fn.bookings} sub={`${fn.bookedCopies} copies ? ${fn.builders} built a preview`} />
         <Kpi label="Said they'd buy" value={i.purchase} sub={`${i.gifting} gifting interest`} />
         <Kpi label="Want portrait sketches" value={i.personalised} sub="survey 'Yes' answers" />
       </div>

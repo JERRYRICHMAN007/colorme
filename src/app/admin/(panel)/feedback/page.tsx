@@ -15,9 +15,9 @@ export default async function FeedbackAdmin({ searchParams }: { searchParams: Pr
   if (f.to) { parts.push("created_at <= ?"); params.push(`${f.to} 23:59:59`); }
   if (f.country) { parts.push("country = ?"); params.push(f.country); }
   if (status) { parts.push("status = ?"); params.push(status); }
-  const rows = all<Row>(`SELECT * FROM feedback ${parts.length ? `WHERE ${parts.join(" AND ")}` : ""} ORDER BY id DESC LIMIT 300`, ...params);
-  const s = feedbackStats(f);
-  const { countries } = filterOptions();
+  const rows = await all<Row>(`SELECT * FROM feedback ${parts.length ? `WHERE ${parts.join(" AND ")}` : ""} ORDER BY id DESC LIMIT 300`, ...params);
+  const s = await feedbackStats(f);
+  const { countries } = await filterOptions();
 
   return (
     <>

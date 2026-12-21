@@ -19,12 +19,12 @@ export default async function Report({ searchParams }: { searchParams: Promise<{
   const cur = { from: iso(start), to: iso(endDate) };
   const prev = { from: iso(prevStart), to: iso(prevEnd) };
 
-  const a = audience(cur), ap = audience(prev);
-  const fn = funnel(cur), fp = funnel(prev);
-  const i = interest(cur), ip = interest(prev);
-  const s = surveyStats(cur);
-  const ed = editionStats(cur);
-  const fb = feedbackStats(cur);
+  const a = await audience(cur), ap = await audience(prev);
+  const fn = await funnel(cur), fp = await funnel(prev);
+  const i = await interest(cur), ip = await interest(prev);
+  const s = await surveyStats(cur);
+  const ed = await editionStats(cur);
+  const fb = await feedbackStats(cur);
   const q = Object.fromEntries(s.questions.map((x) => [x.q.id, x]));
   const step = (n: number) => fn.steps[n].n;
 

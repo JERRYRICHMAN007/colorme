@@ -1,17 +1,17 @@
 import "server-only";
-import { DatabaseSync } from "node:sqlite";
+import { createClient, type Client, type InValue } from "@libsql/client";
 import fs from "node:fs";
 import path from "node:path";
 
 /**
- * Single SQLite database (Node's built-in driver, no native build step).
- * File location: DATABASE_PATH env var, default ./data/colourmystory.db
- *
- * All SQL lives in this folder (db.ts + queries in the route handlers / lib/stats.ts),
- * so moving to Postgres later means swapping this module, not the UI.
+ * One SQLite-compatible database through libSQL.
+ * - Production (Vercel): set TURSO_DATABASE_URL (libsql://...) and TURSO_AUTH_TOKEN.
+ * - Local development: falls back to a file, DATABASE_PATH or ./data/colourmystory.db.
+ * The schema is created on first use, so a fresh database needs no migration step.
  */
 
-const DB_PATH = process.env.DATABASE_PATH || path.join(process.cwd(), "data", "colourmystory.db");
+const LOCAL_PATH = process.env.DATABASE_PATH || path.join(process.cwd(), "data", "colourmystory.db");
+const REMOTE_URL = process.env.TURSO_DATABASE_URL;
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS settings (
@@ -51,17 +51,17 @@ CREATE TABLE IF NOT EXISTS early_access (
 CREATE TABLE IF NOT EXISTS feedback (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
-  kind TEXT NOT NULL DEFAULT 'concept',      -- concept = market feedback, verified = purchased customer
+  kind TEXT NOT NULL DEFAULT 'concept',
   display_name TEXT,
   country TEXT,
   love TEXT,
   improve TEXT,
   add_features TEXT,
   impression TEXT,
-  likelihood INTEGER,                       -- 0..10 likelihood of purchasing
+  likelihood INTEGER,
   suggestions TEXT,
   public_consent INTEGER NOT NULL DEFAULT 0,
-  status TEXT NOT NULL DEFAULT 'pending',   -- pending | approved | rejected | spam
+  status TEXT NOT NULL DEFAULT 'pending',
   order_ref TEXT
 );
 
@@ -81,7 +81,7 @@ CREATE TABLE IF NOT EXISTS edition_interest (
   edition TEXT NOT NULL,
   currency TEXT NOT NULL,
   price_shown REAL,
-  response TEXT NOT NULL,                   -- yes | maybe | no | favourite
+  response TEXT NOT NULL,
   country TEXT,
   visitor TEXT,
   variants TEXT
@@ -92,8 +92,8 @@ CREATE TABLE IF NOT EXISTS events (
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   name TEXT NOT NULL,
   path TEXT,
-  day_hash TEXT,                            -- cookieless daily visitor hash
-  visitor TEXT,                             -- anonymous random id, only with consent
+  day_hash TEXT,
+  visitor TEXT,
   session TEXT,
   referrer TEXT,
   source TEXT,
@@ -102,35 +102,151 @@ CREATE TABLE IF NOT EXISTS events (
   variants TEXT,
   props TEXT
 );
+
+CREATE TABLE IF NOT EXISTS bookings (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  ref TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  email TEXT NOT NULL,
+  phone TEXT,
+  country TEXT,
+  currency TEXT,
+  city TEXT,
+  edition TEXT,
+  quantity INTEGER NOT NULL DEFAULT 1,
+  occasion TEXT,
+  needed_by TEXT,
+  notes TEXT,
+  theme TEXT,
+  design TEXT,
+  photo_count INTEGER NOT NULL DEFAULT 0,
+  contact_consent INTEGER NOT NULL DEFAULT 1,
+  marketing_consent INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'new',
+  source TEXT,
+  variants TEXT,
+  visitor TEXT
+);
+
+-- Custom journal orders: submitted for review, no payment taken online.
+CREATE TABLE IF NOT EXISTS orders (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  ref TEXT NOT NULL UNIQUE,
+  access_token TEXT NOT NULL,                 -- lets the customer view their own order page
+  kind TEXT NOT NULL,                         -- individual | couple
+  status TEXT NOT NULL DEFAULT 'submitted',   -- submitted | accepted | rejected | in_production | completed | cancelled
+  name TEXT NOT NULL,
+  email TEXT NOT NULL,
+  phone TEXT,
+  city TEXT,
+  delivery TEXT,
+  theme TEXT,
+  details TEXT NOT NULL,                      -- JSON: names, story, goals, instructions
+  pencils INTEGER NOT NULL DEFAULT 1,
+  quantity INTEGER NOT NULL DEFAULT 1,
+  pages INTEGER NOT NULL DEFAULT 13,
+  unit_price REAL,
+  total_price REAL,
+  price_note TEXT,
+  promo INTEGER NOT NULL DEFAULT 0,
+  photo_count INTEGER NOT NULL DEFAULT 0,
+  marketing_consent INTEGER NOT NULL DEFAULT 0,
+  admin_note TEXT,
+  email_status TEXT,
+  visitor TEXT,
+  source TEXT
+);
+
+CREATE TABLE IF NOT EXISTS order_photos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  order_id INTEGER NOT NULL,
+  position INTEGER NOT NULL,
+  person TEXT,                                -- for couples: partner1 | partner2 | both
+  url TEXT NOT NULL,                          -- storage location (blob URL or local path)
+  pathname TEXT NOT NULL,
+  content_type TEXT,
+  size INTEGER,
+  art_url TEXT,                               -- AI line-art version (Gemini), used for printing
+  art_pathname TEXT,
+  art_status TEXT,                            -- null | done | failed
+  art_error TEXT,
+  art_updated_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_orders_created ON orders(created_at);
+CREATE INDEX IF NOT EXISTS idx_order_photos_order ON order_photos(order_id);
+CREATE INDEX IF NOT EXISTS idx_bookings_created ON bookings(created_at);
 CREATE INDEX IF NOT EXISTS idx_events_created ON events(created_at);
 CREATE INDEX IF NOT EXISTS idx_events_name ON events(name);
 CREATE INDEX IF NOT EXISTS idx_survey_created ON survey_responses(created_at);
 CREATE INDEX IF NOT EXISTS idx_ea_created ON early_access(created_at);
 `;
 
-const globalForDb = globalThis as unknown as { __cmsDb?: DatabaseSync };
+const g = globalThis as unknown as { __cmsDb?: Client; __cmsReady?: Promise<void> };
 
-export function db(): DatabaseSync {
-  if (!globalForDb.__cmsDb) {
-    fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
-    const conn = new DatabaseSync(DB_PATH);
-    conn.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;");
-    conn.exec(SCHEMA);
-    globalForDb.__cmsDb = conn;
+function client(): Client {
+  if (!g.__cmsDb) {
+    if (REMOTE_URL) {
+      g.__cmsDb = createClient({ url: REMOTE_URL, authToken: process.env.TURSO_AUTH_TOKEN });
+    } else {
+      fs.mkdirSync(path.dirname(LOCAL_PATH), { recursive: true });
+      g.__cmsDb = createClient({ url: "file:" + LOCAL_PATH.replace(/\\/g, "/") });
+    }
   }
-  return globalForDb.__cmsDb;
+  return g.__cmsDb;
+}
+
+async function ready(): Promise<Client> {
+  const c = client();
+  if (!g.__cmsReady) {
+    g.__cmsReady = (async () => {
+      if (!REMOTE_URL) await c.execute("PRAGMA journal_mode = WAL").catch(() => undefined);
+      await c.executeMultiple(SCHEMA);
+      // Columns added after launch: add them to databases created earlier.
+      for (const col of ["art_url TEXT", "art_pathname TEXT", "art_status TEXT", "art_error TEXT", "art_updated_at TEXT"]) {
+        await c.execute(`ALTER TABLE order_photos ADD COLUMN ${col}`).catch(() => undefined);
+      }
+    })().catch((e) => {
+      g.__cmsReady = undefined;
+      throw e;
+    });
+  }
+  await g.__cmsReady;
+  return c;
 }
 
 export type Row = Record<string, unknown>;
+type P = (string | number | null)[];
 
-export function all<T = Row>(sql: string, ...params: (string | number | null)[]): T[] {
-  return db().prepare(sql).all(...params) as T[];
-}
-export function get<T = Row>(sql: string, ...params: (string | number | null)[]): T | undefined {
-  return db().prepare(sql).get(...params) as T | undefined;
-}
-export function run(sql: string, ...params: (string | number | null)[]) {
-  return db().prepare(sql).run(...params);
+async function exec(sql: string, params: P) {
+  const c = await ready();
+  return c.execute({ sql, args: params as InValue[] });
 }
 
-export const DATABASE_FILE = DB_PATH;
+function plain<T>(rs: Awaited<ReturnType<typeof exec>>): T[] {
+  return rs.rows.map((r) => {
+    const o: Row = {};
+    rs.columns.forEach((col, i) => {
+      const v = r[i];
+      o[col] = typeof v === "bigint" ? Number(v) : v;
+    });
+    return o as T;
+  });
+}
+
+export async function all<T = Row>(sql: string, ...params: P): Promise<T[]> {
+  return plain<T>(await exec(sql, params));
+}
+export async function get<T = Row>(sql: string, ...params: P): Promise<T | undefined> {
+  return plain<T>(await exec(sql, params))[0];
+}
+export async function run(sql: string, ...params: P) {
+  const rs = await exec(sql, params);
+  return { changes: rs.rowsAffected, lastInsertRowid: rs.lastInsertRowid === undefined ? undefined : Number(rs.lastInsertRowid) };
+}
+
+export const DATABASE_FILE = REMOTE_URL ? "(Turso)" : LOCAL_PATH;

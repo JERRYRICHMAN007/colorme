@@ -6,17 +6,17 @@ import { getContent } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Join Early Access",
-  description: "Be among the first to experience Colour My Story. Get launch news, a founding-member discount and a say in the first edition.",
+  description: "Be among the first to experience Color Me. Get launch news, a founding-member discount and a say in the first edition.",
 };
 
-export default function EarlyAccessPage() {
-  const site = getContent("site");
+export default async function EarlyAccessPage() {
+  const site = await getContent("site");
   return (
     <section className="page-hero">
       <div className="container grid-2" style={{ alignItems: "start" }}>
         <div>
           <p className="eyebrow">Early access community</p>
-          <h1>Be among the first to experience Colour My Story.</h1>
+          <h1>Be among the first to experience Color Me.</h1>
           <p className="lead">{site.launchIncentive}</p>
           <div className="stack" style={{ marginTop: 28 }}>
             {[

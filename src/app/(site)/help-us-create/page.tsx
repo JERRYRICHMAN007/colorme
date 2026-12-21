@@ -3,13 +3,13 @@ import SurveyForm from "@/components/SurveyForm";
 import { getContent } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "Help Us Create Colour My Story",
+  title: "Help Us Create Color Me",
   description: "Your opinion could shape the journal of the future. Take a 3-minute survey about the personalised journal you'd love to use.",
 };
 
-export default function HelpUsCreatePage() {
-  const questions = getContent("survey");
-  const editions = getContent("editions");
+export default async function HelpUsCreatePage() {
+  const questions = await getContent("survey");
+  const editions = await getContent("editions");
   return (
     <>
       <section className="page-hero center">

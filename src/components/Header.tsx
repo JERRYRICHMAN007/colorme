@@ -4,22 +4,19 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { track } from "@/lib/track";
+import Logo from "./Logo";
 
 export const NAV = [
   { href: "/explore", label: "Explore the Journal" },
-  { href: "/personalise", label: "Personalise" },
-  { href: "/editions", label: "Editions" },
+  { href: "/create", label: "Create Yours", highlight: true },
+  { href: "/editions", label: "Pricing" },
   { href: "/help-us-create", label: "Help Us Create" },
   { href: "/community", label: "Community" },
   { href: "/about", label: "About" },
 ];
 
-export function BrandMark() {
-  return (
-    <span className="brand-mark">
-      Colour <em>my</em> Story
-    </span>
-  );
+export function BrandMark({ tone = "light" }: { tone?: "light" | "dark" }) {
+  return <Logo tone={tone} />;
 }
 
 export default function Header() {
@@ -44,26 +41,26 @@ export default function Header() {
   return (
     <header className={`site-header${scrolled ? " scrolled" : ""}`}>
       <nav className="container nav" aria-label="Main">
-        <Link href="/" className="brand" aria-label="Colour My Story home">
+        <Link href="/" className="brand" aria-label="Color Me home">
           <BrandMark />
         </Link>
         <ul id="nav-links" className={`nav-links${open ? " open" : ""}`}>
           {NAV.map((n) => (
             <li key={n.href}>
-              <Link href={n.href} aria-current={pathname === n.href ? "page" : undefined}>
+              <Link href={n.href} className={n.highlight ? "nav-create" : undefined} aria-current={pathname === n.href ? "page" : undefined}>
                 {n.label}
               </Link>
             </li>
           ))}
           <li className="mobile-only">
-            <Link href="/early-access" className="btn btn-primary" style={{ marginTop: 10 }} onClick={() => track("cta_click", { cta: "nav_early_access" })}>
-              Join Early Access
+            <Link href="/create" className="btn btn-primary" style={{ marginTop: 10 }} onClick={() => track("cta_click", { cta: "nav_create" })}>
+              Create Your Journal
             </Link>
           </li>
         </ul>
         <div className="nav-cta">
-          <Link href="/early-access" className="btn btn-primary btn-sm" onClick={() => track("cta_click", { cta: "nav_early_access" })}>
-            Join Early Access
+          <Link href="/create" className="btn btn-primary btn-sm" onClick={() => track("cta_click", { cta: "nav_create" })}>
+            Create Your Journal
           </Link>
           <button className="menu-btn" aria-expanded={open} aria-controls="nav-links" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen((o) => !o)}>
             <span style={open ? { transform: "translateY(5.5px) rotate(45deg)" } : undefined} />

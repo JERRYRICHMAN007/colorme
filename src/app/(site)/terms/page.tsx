@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getContent } from "@/lib/content";
 
-export const metadata: Metadata = { title: "Terms & Conditions", description: "Terms for using the Colour My Story website." };
+export const metadata: Metadata = { title: "Terms & Conditions", description: "Terms for using the Color Me website." };
 
-export default function TermsPage() {
-  const site = getContent("site");
+export default async function TermsPage() {
+  const site = await getContent("site");
   return (
     <section className="page-hero">
       <div className="narrow prose">

@@ -19,7 +19,7 @@ export default function UnsubscribeForm({ token }: { token: string }) {
   if (msg) return <div className={`alert ${msg.ok ? "alert-success" : "alert-error"}`} role="status">{msg.text}</div>;
   return (
     <div className="card stack">
-      <p style={{ margin: 0 }}>Stop receiving launch emails from Colour My Story?</p>
+      <p style={{ margin: 0 }}>Stop receiving launch emails from Color Me?</p>
       <div className="row">
         <button className="btn btn-primary" disabled={busy} onClick={() => go(false)}>Unsubscribe</button>
         <button className="btn btn-ghost" disabled={busy} onClick={() => go(true)}>Unsubscribe and delete my details</button>

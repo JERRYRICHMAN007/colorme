@@ -10,7 +10,7 @@ import { useVariant } from "./SiteRuntime";
 export default function HeroMockup() {
   const v = useVariant("hero_visual");
   return (
-    <div className="mockup" aria-label="Sample pages from the Colour My Story journal" role="img">
+    <div className="mockup" aria-label="Sample pages from the Color Me journal" role="img">
       <div className="page p1 floaty-slow">
         <Image src="/images/months/march.webp" alt="" fill sizes="(max-width: 900px) 60vw, 30vw" priority />
       </div>

@@ -1,8 +1,8 @@
 import { all } from "@/lib/db";
 import { deleteMessage, setMessageStatus } from "../actions";
 
-export default function Messages() {
-  const rows = all<{ id: number; created_at: string; name: string | null; email: string; topic: string | null; message: string; status: string }>("SELECT * FROM contact_messages ORDER BY id DESC LIMIT 300");
+export default async function Messages() {
+  const rows = await all<{ id: number; created_at: string; name: string | null; email: string; topic: string | null; message: string; status: string }>("SELECT * FROM contact_messages ORDER BY id DESC LIMIT 300");
   return (
     <>
       <h1>Messages</h1>

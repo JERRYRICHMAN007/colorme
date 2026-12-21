@@ -17,7 +17,7 @@ Budget assumption: **GH₵0 in paid ads** for the first two weeks. Decide on a s
 
 ## Week 0 (before day 1): get ready
 - [ ] Confirm permission from everyone pictured in the sample pages.
-- [ ] Decide the brand name (Colour My Story vs Color Me) and secure matching Instagram / TikTok / Pinterest handles.
+- [ ] Decide the brand name (Color Me vs Color Me) and secure matching Instagram / TikTok / Pinterest handles.
 - [ ] Deploy the site (see README) with your real email, WhatsApp and social links.
 - [ ] Sign in to `/admin`, check every page, submit one test response, then delete it.
 - [ ] Prepare 10 pieces of content in advance (list below).

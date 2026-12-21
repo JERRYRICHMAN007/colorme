@@ -1,4 +1,4 @@
-# Colour My Story: market-validation website
+# Color Me: market-validation website
 
 A personalised journal brand in development. This website introduces the 2027 journal, lets people explore real sample pages, and collects the evidence needed to decide what to build and what to charge: surveys, price tests, early-access sign-ups, feedback and anonymous analytics, all viewable in a private founder dashboard.
 
@@ -11,6 +11,7 @@ A personalised journal brand in development. This website introduces the 2027 jo
 | Page | Path | Purpose |
 |---|---|---|
 | Home | `/` | Brand story, sample pages, how it works, year-end review demo, feature status, early access, FAQ |
+| **Create your journal** | `/create` | Visitors choose one of 7 designs, add up to 13 photos (turned into colouring sketches **on their device**, never uploaded), personalise names, title, word of the year and dates, flip through a full preview (cover, dedication, year at a glance, 12 months, review, letter, back cover), see it "coloured in", print/save it as a PDF and **book** it. No payment. |
 | Explore the journal | `/explore` | Interactive page viewer (21 pages from the 2027 journal PDF), each labelled confirmed / in development / concept |
 | Personalise | `/personalise` | How photo → colouring-sketch works, plus a **private on-device** photo-to-sketch preview (nothing uploaded) |
 | Editions & pricing | `/editions` | 5 editions under consideration with yes / maybe / no price tests in GH₵ or $ and a "most wanted" vote |
@@ -53,14 +54,19 @@ Sign in at `/admin`, then:
 - **Edit content**: change prices being tested, confirmed prices, editions, feature status, survey questions, FAQ, contact email, WhatsApp number and social links. Changes are live as soon as you press Save. If something breaks, press "Restore defaults".
   - To confirm a price, set `confirmedPrice` for that edition (e.g. `{"GHS": 450, "USD": null}`). The price test for that edition stops and the confirmed price shows instead.
   - Keep survey question `id`s the same when editing wording, so old and new answers stay comparable.
+- **Journal bookings**: every booking from `/create` with its reference (e.g. `CM-7K3P9A`), contact details, edition, quantity, occasion and the chosen design. Mark each as contacted, confirmed or cancelled. Nobody has paid: contact them to agree price and delivery, then arrange a **secure way for them to send their photos** (the website never receives photos). Download as CSV.
 - **Feedback & reviews**: approve, reject or mark spam. Only feedback where the person ticked "you may show my feedback" can be approved. Add **verified** reviews only for real customers with a real order reference.
 - **Early access**: list of sign-ups. Download the CSV and only email people with `marketing_consent = 1`. Add each person's unsubscribe link: `https://your-domain/unsubscribe?token=<unsubscribe_token>`.
 - **Weekly report**: answers the 7 validation questions for any week, compares with the week before, and suggests next steps. Use "Print / save PDF".
 - **Filters + Download CSV** on every data page (date range, country, format preference).
 
+## Journal designs
+
+The 7 designs (colours, frame, ornaments, fonts) live in `src/content/themes.ts`, and the page layouts in `src/components/builder/BuiltJournal.tsx`. Add a design by copying an entry in `THEMES`. Monthly themes and affirmations are in the same file.
+
 ## Analytics & A/B tests
 
-- Tracked events: page views, sample-page flips, demo use, survey start/complete, early-access sign-ups, price responses, edition votes, contact and feedback submissions, call-to-action and share clicks.
+- Tracked events: page views, journal-builder use (started, design chosen, photos added (count only), preview opened, coloured view, print), bookings, sample-page flips, demo use, survey start/complete, early-access sign-ups, price responses, edition votes, contact and feedback submissions, call-to-action and share clicks.
 - **Unique visitors** use a cookieless hash that changes daily (no IP stored). **Returning visitors** are only counted for people who click "Yes" on the privacy banner.
 - **Country from visits** appears once hosted behind Cloudflare or Vercel (they supply the country header). Until then, the dashboard also shows countries people selected in forms.
 - **Experiments** are configured under Edit content → `experiments`. `hero_visual` (portrait cover vs planning page) is running; `hero_headline` is off so only one variable changes at a time. Results are on the Overview page.
@@ -107,8 +113,13 @@ scripts/             password hashing, backups
 ## Before going public: checklist
 
 - [ ] Confirm everyone pictured in the sample images (cover couple and monthly portraits) has given written permission for their likeness to be used publicly.
-- [ ] Decide on the final brand name: the site uses **Colour My Story**, while some artwork says **"Color Me" / "Color Me Love Journal"**.
+- [ ] Decide on the final brand name: the site uses **Color Me**, while some artwork says **"Color Me" / "Color Me Love Journal"**.
 - [ ] Replace placeholders in Edit content → `site`: email, WhatsApp, social links, site URL.
 - [ ] Fill `[DATE]`, business name/address and DPC registration in the policies; have them reviewed.
 - [ ] Set a strong admin password and `SESSION_SECRET` on the server.
 - [ ] Set up daily backups.
+
+## Orders, admin and deployment
+
+See [docs/orders-and-deployment.md](docs/orders-and-deployment.md) for the custom journal order flow, the admin review process, PDF proofs and the Vercel setup.
+

@@ -4,11 +4,11 @@ import { editionStats, feedbackStats, filterOptions, interest, parseFilters, sur
 
 export default async function Research({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
   const f = parseFilters(await searchParams);
-  const s = surveyStats(f);
-  const ed = editionStats(f);
-  const i = interest(f);
-  const fb = feedbackStats(f);
-  const { countries } = filterOptions();
+  const s = await surveyStats(f);
+  const ed = await editionStats(f);
+  const i = await interest(f);
+  const fb = await feedbackStats(f);
+  const { countries } = await filterOptions();
   const byId = Object.fromEntries(s.questions.map((q) => [q.q.id, q]));
   const allTexts = s.questions.filter((q) => q.q.type === "text").flatMap((q) => q.texts);
 

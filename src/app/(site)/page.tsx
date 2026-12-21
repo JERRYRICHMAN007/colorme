@@ -5,15 +5,18 @@ import HeroMockup from "@/components/HeroMockup";
 import EarlyAccessForm from "@/components/EarlyAccessForm";
 import ReviewCalculator from "@/components/ReviewCalculator";
 import TrackedLink from "@/components/TrackedLink";
+import BeforeAfter from "@/components/BeforeAfter";
+import { getPricing } from "@/lib/pricing-store";
+import { ghs } from "@/lib/orders";
 import { IconArrow, IconBook, IconCamera, IconChart, IconHeart, IconPencil, IconShield, IconTarget, IconUsers } from "@/components/Icons";
 import { getContent } from "@/lib/content";
 
-const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
 
-export default function Home() {
-  const faq = getContent("faq").slice(0, 5);
-  const features = getContent("features");
-  const site = getContent("site");
+export default async function Home() {
+  const faq = (await getContent("faq")).slice(0, 5);
+  const site = await getContent("site");
+  const pricing = await getPricing();
+  const fromPrice = pricing.promo.active ? Math.min(pricing.promo.withoutPencils, pricing.withoutPencils.multi) : pricing.withoutPencils.multi;
 
   return (
     <>
@@ -24,19 +27,19 @@ export default function Home() {
             <p className="eyebrow">The {site.journalYear} personalised journal</p>
             <HeroHeadline />
             <p className="lead">
-              Meet <strong>Colour My Story</strong>, a personalised journal that helps you plan your goals, capture your memories, colour your
+              Meet <strong>Color Me</strong>, a personalised journal that helps you plan your goals, capture your memories, colour your
               experiences and celebrate your growth.
             </p>
             <div className="hero-actions">
-              <TrackedLink href="/explore" cta="hero_discover" className="btn btn-primary">
-                Discover your journal <IconArrow />
+              <TrackedLink href="/create" cta="hero_create" className="btn btn-primary">
+                Create your journal <IconArrow />
               </TrackedLink>
-              <TrackedLink href="/help-us-create" cta="hero_help" className="btn btn-ghost">
-                Help us create it
+              <TrackedLink href="/explore" cta="hero_discover" className="btn btn-ghost">
+                Explore sample pages
               </TrackedLink>
             </div>
             <p className="hero-note">
-              <span className="badge badge-in-development">In development</span> Shaped with our community. Not on sale yet.
+              <span className="badge badge-confirmed">Orders open</span> <span>Individual &amp; couple journals from <b>{ghs(fromPrice)}</b>. You pay only after we accept your order.</span>
             </p>
           </div>
           <HeroMockup />
@@ -53,13 +56,68 @@ export default function Home() {
         </div>
       </section>
 
+      {/* CREATE YOURS */}
+      <section className="section-tight">
+        <div className="container">
+          <div className="create-band reveal">
+            <div className="grid-2">
+              <div>
+                <p className="eyebrow" style={{ color: "#fff" }}>Create yours</p>
+                <h2>Order a journal made from your own photos</h2>
+                <p className="lead" style={{ color: "rgba(255,255,255,.92)" }}>
+                  Upload your photos, tell us your story and preview every page. We review your order, confirm the price, then design and print your journal.
+                </p>
+                <ol className="create-steps">
+                  <li><b>Pick a journal</b>: individual (up to 12 photos) or couple (up to 6)</li>
+                  <li><b>Upload photos and write your story</b>, then choose a design</li>
+                  <li><b>Review and submit</b>. We confirm by email before you pay</li>
+                </ol>
+                <div className="hero-actions" style={{ marginBottom: 0 }}>
+                  <TrackedLink href="/create" cta="band_create" className="btn btn-primary">Start creating <IconArrow /></TrackedLink>
+                </div>
+              </div>
+              <div className="create-art">
+                <Image src="/images/logo-full.webp" alt="Color Me logo with pencils, hibiscus flowers and a butterfly" width={1000} height={657} sizes="(max-width: 760px) 90vw, 45vw" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* BEFORE / AFTER */}
+      <section className="section ba-section">
+        <div className="container grid-2">
+          <div className="reveal">
+            <p className="eyebrow">Before &amp; after colour</p>
+            <h2>
+              Every page starts in black and white. <span className="script">You bring it to life.</span>
+            </h2>
+            <p className="lead">
+              Drag the slider to see a real June page from our 2027 journal, before and after it&apos;s coloured in. Your portrait, your goals, your calendar,
+              all in the colours you choose.
+            </p>
+            <div className="swatches" aria-hidden="true">
+              {["#ec1a84", "#ff9cca", "#fbbf0a", "#8cc919", "#1e96e6", "#9b34c4", "#c68a60"].map((c) => <span key={c} style={{ background: c }} />)}
+            </div>
+            <div className="row">
+              <TrackedLink href="/create" cta="ba_create" className="btn btn-primary">Design yours <IconArrow /></TrackedLink>
+              <TrackedLink href="/explore?page=june" cta="ba_explore" className="btn btn-ghost">See the full page</TrackedLink>
+            </div>
+          </div>
+          <div className="reveal">
+            <BeforeAfter />
+            <p className="ba-note">Coloured digitally to show the idea. Your journal arrives uncoloured, ready for your pencils.</p>
+          </div>
+        </div>
+      </section>
+
       {/* WHAT IT IS */}
       <section className="section">
         <div className="container">
           <div className="section-head center reveal">
             <p className="eyebrow">Four books in one</p>
             <h2>More than a planner. A record of your becoming.</h2>
-            <p className="lead">Colour My Story brings together everything people usually scatter across notebooks, phone notes and photo albums.</p>
+            <p className="lead">Color Me brings together everything people usually scatter across notebooks, phone notes and photo albums.</p>
           </div>
           <div className="grid-4">
             {[
@@ -94,17 +152,27 @@ export default function Home() {
                 <ul><li>Generic stock pages</li><li>Abandoned by March</li><li>No way to measure the year</li><li>Nothing to look back on</li></ul>
               </div>
               <div className="new">
-                <p className="label">Colour My Story</p>
+                <p className="label">Color Me</p>
                 <ul><li>Your portraits, your story</li><li>Creative, so you keep coming back</li><li>Real % achievement review</li><li>A keepsake of your year</li></ul>
               </div>
             </div>
             <p style={{ marginTop: 24 }}>
-              <Link href="/personalise" className="link-arrow">See how personalisation works <IconArrow /></Link>
+              <Link href="/create" className="link-arrow">Create yours and preview it now <IconArrow /></Link>
             </p>
           </div>
-          <div className="reveal" style={{ position: "relative" }}>
-            <div className="card" style={{ padding: 12, transform: "rotate(2deg)" }}>
-              <Image src="/images/months/june.webp" alt="June page from the journal with a portrait sketch, monthly goals and gratitude section" width={1000} height={1294} sizes="(max-width: 760px) 90vw, 45vw" />
+          <div className="reveal">
+            <div className="price-card glass">
+              {pricing.promo.active && <span className="promo-ribbon">{pricing.promo.label}</span>}
+              <p className="eyebrow" style={{ margin: 0 }}>Printing prices</p>
+              <div className="home-prices">
+                <div><span className="small muted">With colour pencils</span><b>{ghs(pricing.promo.active ? Math.min(pricing.promo.withPencils, pricing.withPencils.single) : pricing.withPencils.single)}</b></div>
+                <div><span className="small muted">Without pencils</span><b>{ghs(pricing.promo.active ? Math.min(pricing.promo.withoutPencils, pricing.withoutPencils.single) : pricing.withoutPencils.single)}</b></div>
+              </div>
+              <p className="small muted" style={{ margin: 0 }}>{pricing.standardPages} pages per journal · 2 or more from {ghs(pricing.withoutPencils.multi)} each</p>
+              <div className="row">
+                <TrackedLink href="/create" cta="diff_create" className="btn btn-primary">Create your journal <IconArrow /></TrackedLink>
+                <TrackedLink href="/editions" cta="diff_pricing" className="btn btn-ghost">All prices</TrackedLink>
+              </div>
             </div>
           </div>
         </div>
@@ -119,36 +187,15 @@ export default function Home() {
           </div>
           <div className="steps">
             {[
-              { t: "Choose your journal", d: "Pick the edition that fits you, for yourself or as a gift." },
-              { t: "Share your photos", d: "Choose favourite photos, privately and with clear consent." },
-              { t: "Personalise it", d: "Your name, your word for the year, your portraits on each month." },
-              { t: "Plan, colour, remember", d: "Write, colour and review your year, then keep it forever." },
+              { t: "Choose your journal", d: "Individual or couple, with or without colour pencils." },
+              { t: "Upload your photos", d: "Up to 12 photos (6 for couples), stored privately and deleted after your order." },
+              { t: "Tell your story", d: "Your names, goals and memories, printed on your own pages." },
+              { t: "We review and print", d: "We confirm your order and price by email, then design and print it." },
             ].map((s, i) => (
               <div key={s.t} className="step reveal" style={{ transitionDelay: `${i * 80}ms` }}>
                 <h3>{s.t}</h3>
                 <p className="muted">{s.d}</p>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* SAMPLE PAGES */}
-      <section className="section section-cream">
-        <div className="container">
-          <div className="section-head row reveal" style={{ justifyContent: "space-between", alignItems: "flex-end" }}>
-            <div>
-              <p className="eyebrow">Sample pages</p>
-              <h2 style={{ marginBottom: 0 }}>Twelve months, twelve portraits</h2>
-            </div>
-            <TrackedLink href="/explore" cta="samples_explore" className="btn btn-ghost">Open the journal preview</TrackedLink>
-          </div>
-          <div className="thumb-strip reveal">
-            {MONTHS.map((m) => (
-              <Link key={m} href={`/explore?page=${m}`} aria-label={`Preview the ${m} page`}>
-                <Image src={`/images/months/${m}-thumb.webp`} alt="" width={420} height={543} sizes="(max-width: 760px) 30vw, 15vw" />
-                <span style={{ textTransform: "capitalize" }}>{m}</span>
-              </Link>
             ))}
           </div>
         </div>
@@ -166,25 +213,6 @@ export default function Home() {
             </p>
           </div>
           <div className="reveal"><ReviewCalculator /></div>
-        </div>
-      </section>
-
-      {/* FEATURES STATUS */}
-      <section className="section section-cream">
-        <div className="container">
-          <div className="section-head reveal">
-            <p className="eyebrow">Honest progress</p>
-            <h2>What&apos;s confirmed, and what we&apos;re still building</h2>
-          </div>
-          <div className="grid-3">
-            {features.slice(0, 9).map((f) => (
-              <div key={f.id} className="card reveal">
-                <span className={`badge badge-${f.status}`}>{f.status.replace("-", " ")}</span>
-                <h3 style={{ marginTop: 14 }}>{f.title}</h3>
-                <p className="muted small" style={{ margin: 0 }}>{f.description}</p>
-              </div>
-            ))}
-          </div>
         </div>
       </section>
 
@@ -223,7 +251,7 @@ export default function Home() {
         <div className="container grid-2" style={{ alignItems: "start" }}>
           <div className="reveal">
             <p className="eyebrow">Early access</p>
-            <h2>Be among the first to experience Colour My Story.</h2>
+            <h2>Be among the first to experience Color Me.</h2>
             <p className="lead">{site.launchIncentive}</p>
             <p className="row small muted" style={{ marginTop: 18 }}><IconShield size={18} /> We only email you if you say yes, and you can leave any time.</p>
           </div>

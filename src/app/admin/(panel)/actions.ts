@@ -15,14 +15,14 @@ export async function setFeedbackStatus(form: FormData) {
   const id = Number(form.get("id"));
   const status = String(form.get("status"));
   if (!["pending", "approved", "rejected", "spam"].includes(status)) return;
-  run("UPDATE feedback SET status = ? WHERE id = ?", status, id);
+  await run("UPDATE feedback SET status = ? WHERE id = ?", status, id);
   revalidatePath("/admin/feedback");
   revalidatePath("/community");
 }
 
 export async function deleteFeedback(form: FormData) {
   await guard();
-  run("DELETE FROM feedback WHERE id = ?", Number(form.get("id")));
+  await run("DELETE FROM feedback WHERE id = ?", Number(form.get("id")));
   revalidatePath("/admin/feedback");
 }
 
@@ -32,7 +32,7 @@ export async function addVerifiedReview(form: FormData) {
   const order = str(form.get("order"), 60);
   const text = str(form.get("text"), 1500);
   if (!order || !text) return;
-  run(
+  await run(
     "INSERT INTO feedback(kind, display_name, country, love, impression, public_consent, status, order_ref) VALUES('verified',?,?,?,?,?, 'approved', ?)",
     str(form.get("name"), 40),
     str(form.get("country"), 60),
@@ -47,25 +47,25 @@ export async function addVerifiedReview(form: FormData) {
 
 export async function setMessageStatus(form: FormData) {
   await guard();
-  run("UPDATE contact_messages SET status = ? WHERE id = ?", String(form.get("status")) === "done" ? "done" : "new", Number(form.get("id")));
+  await run("UPDATE contact_messages SET status = ? WHERE id = ?", String(form.get("status")) === "done" ? "done" : "new", Number(form.get("id")));
   revalidatePath("/admin/messages");
 }
 
 export async function deleteMessage(form: FormData) {
   await guard();
-  run("DELETE FROM contact_messages WHERE id = ?", Number(form.get("id")));
+  await run("DELETE FROM contact_messages WHERE id = ?", Number(form.get("id")));
   revalidatePath("/admin/messages");
 }
 
 export async function deleteSignup(form: FormData) {
   await guard();
-  run("DELETE FROM early_access WHERE id = ?", Number(form.get("id")));
+  await run("DELETE FROM early_access WHERE id = ?", Number(form.get("id")));
   revalidatePath("/admin/signups");
 }
 
 export async function deleteSurvey(form: FormData) {
   await guard();
-  run("DELETE FROM survey_responses WHERE id = ?", Number(form.get("id")));
+  await run("DELETE FROM survey_responses WHERE id = ?", Number(form.get("id")));
   revalidatePath("/admin/responses");
 }
 
@@ -75,8 +75,8 @@ export async function saveContentAction(_prev: ContentResult | null, form: FormD
   await guard();
   const key = String(form.get("key")) as keyof ContentMap;
   if (!CONTENT_KEYS.includes(key)) return { ok: false, message: "Unknown section." };
-  if (form.get("reset") === "1") {
-    resetContent(key);
+  if (form.get("intent") === "1") {
+    await resetContent(key);
     revalidatePath("/", "layout");
     return { ok: true, message: "Restored the original defaults." };
   }
@@ -88,7 +88,21 @@ export async function saveContentAction(_prev: ContentResult | null, form: FormD
   }
   const err = validateContent(key, value);
   if (err) return { ok: false, message: err };
-  saveContent(key, value);
+  await saveContent(key, value);
   revalidatePath("/", "layout");
   return { ok: true, message: "Saved. The website is updated now." };
+}
+
+export async function setBookingStatus(form: FormData) {
+  await guard();
+  const status = String(form.get("status"));
+  if (!["new", "contacted", "confirmed", "cancelled"].includes(status)) return;
+  await run("UPDATE bookings SET status = ? WHERE id = ?", status, Number(form.get("id")));
+  revalidatePath("/admin/bookings");
+}
+
+export async function deleteBooking(form: FormData) {
+  await guard();
+  await run("DELETE FROM bookings WHERE id = ?", Number(form.get("id")));
+  revalidatePath("/admin/bookings");
 }

@@ -5,11 +5,11 @@ import { getContent } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "About the Brand",
-  description: "Why Colour My Story exists: a creative way to plan your life, track your growth, preserve meaningful moments and see how far you've come.",
+  description: "Why Color Me exists: a creative way to plan your life, track your growth, preserve meaningful moments and see how far you've come.",
 };
 
-export default function AboutPage() {
-  const site = getContent("site");
+export default async function AboutPage() {
+  const site = await getContent("site");
   return (
     <>
       <section className="page-hero">
@@ -31,7 +31,7 @@ export default function AboutPage() {
             <Image src="/images/twelve-months.webp" alt="Twelve monthly journal pages, each with a portrait sketch, goals and gratitude corner" width={1080} height={720} sizes="(max-width: 760px) 90vw, 45vw" />
           </div>
           <div className="stack">
-            <h2>Colour My Story is here to change that.</h2>
+            <h2>Color Me is here to change that.</h2>
             <p>
               It gives you a creative way to plan your life, watch your growth, preserve meaningful experiences and look back at how far you&apos;ve come.
             </p>

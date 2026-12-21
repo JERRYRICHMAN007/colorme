@@ -5,12 +5,12 @@ import { getContent } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Contact & FAQ",
-  description: "Get in touch with Colour My Story, and find answers to common questions about the personalised journal.",
+  description: "Get in touch with Color Me, and find answers to common questions about the personalised journal.",
 };
 
-export default function ContactPage() {
-  const site = getContent("site");
-  const faq = getContent("faq");
+export default async function ContactPage() {
+  const site = await getContent("site");
+  const faq = await getContent("faq");
   return (
     <>
       <section className="page-hero">

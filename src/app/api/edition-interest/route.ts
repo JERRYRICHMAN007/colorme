@@ -10,7 +10,7 @@ export async function POST(req: Request) {
   if (g instanceof Response) return g;
   const { body, info } = g;
 
-  const edition = getContent("editions").find((e) => e.id === body.edition);
+  const edition = (await getContent("editions")).find((e) => e.id === body.edition);
   if (!edition) return fail("Unknown edition.");
   const response = String(body.response);
   if (!RESPONSES.has(response)) return fail("Unknown response.");
@@ -18,7 +18,7 @@ export async function POST(req: Request) {
   const price = Number(body.price);
   if (response !== "favourite" && !edition.pricePoints[currency].includes(price)) return fail("Unknown price.");
 
-  run(
+  await run(
     "INSERT INTO edition_interest(edition, currency, price_shown, response, country, visitor, variants) VALUES(?,?,?,?,?,?,?)",
     edition.id,
     currency,

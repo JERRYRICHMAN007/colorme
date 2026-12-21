@@ -4,7 +4,7 @@ import TrackedLink from "@/components/TrackedLink";
 
 export const metadata: Metadata = {
   title: "Explore the Journal",
-  description: "Flip through sample pages of the Colour My Story 2027 journal: monthly portrait pages, goal trackers, savings calendars, the year-end review and memories pages.",
+  description: "Flip through sample pages of the Color Me 2027 journal: monthly portrait pages, goal trackers, savings calendars, the year-end review and memories pages.",
 };
 
 export default async function ExplorePage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {

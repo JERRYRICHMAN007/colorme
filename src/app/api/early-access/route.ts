@@ -3,7 +3,7 @@ import { fail, jsonOrNull, ok, publicForm } from "@/lib/api";
 import { email as cleanEmail, str, token } from "@/lib/security";
 
 const CONSENT_TEXT =
-  "Yes, email me launch announcements and updates about Colour My Story. I can unsubscribe at any time.";
+  "Yes, email me launch announcements and updates about Color Me. I can unsubscribe at any time.";
 
 export async function POST(req: Request) {
   const g = await publicForm(req, "early-access", 5);
@@ -17,10 +17,10 @@ export async function POST(req: Request) {
   if (body.privacyAccepted !== true) return fail("Please confirm you have read the privacy policy.");
 
   const marketing = body.marketingConsent === true ? 1 : 0;
-  const existing = get<{ ref_code: string }>("SELECT ref_code FROM early_access WHERE email = ?", email);
+  const existing = await get<{ ref_code: string }>("SELECT ref_code FROM early_access WHERE email = ?", email);
   if (existing) {
     // Update preferences rather than leaking whether an email exists.
-    run(
+    await run(
       "UPDATE early_access SET first_name=?, country=COALESCE(?,country), format=COALESCE(?,format), purchase_interest=COALESCE(?,purchase_interest), marketing_consent=MAX(marketing_consent, ?), consent_text=CASE WHEN ?=1 THEN ? ELSE consent_text END WHERE email=?",
       firstName,
       str(body.country, 60),
@@ -35,7 +35,7 @@ export async function POST(req: Request) {
   }
 
   const refCode = token(5);
-  run(
+  await run(
     `INSERT INTO early_access(first_name, email, country, format, purchase_interest, marketing_consent, consent_text, ref_code, referred_by, unsubscribe_token, source, variants)
      VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`,
     firstName,

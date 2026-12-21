@@ -25,13 +25,13 @@ export default async function Responses({ searchParams }: { searchParams: Promis
   if (f.country) { parts.push("country = ?"); params.push(f.country); }
   if (f.format) { parts.push("json_extract(answers,'$.format') = ?"); params.push(f.format); }
   const w = parts.length ? `WHERE ${parts.join(" AND ")}` : "";
-  const total = get<{ n: number }>(`SELECT COUNT(*) n FROM survey_responses ${w}`, ...params)!.n;
-  const rows = all<{ id: number; created_at: string; country: string; currency: string; answers: string }>(
+  const total = (await get<{ n: number }>(`SELECT COUNT(*) n FROM survey_responses ${w}`, ...params))!.n;
+  const rows = await all<{ id: number; created_at: string; country: string; currency: string; answers: string }>(
     `SELECT id, created_at, country, currency, answers FROM survey_responses ${w} ORDER BY id DESC LIMIT ${PAGE} OFFSET ${(page - 1) * PAGE}`,
     ...params,
   );
-  const qs = getContent("survey");
-  const { countries } = filterOptions();
+  const qs = await getContent("survey");
+  const { countries } = await filterOptions();
   const pages = Math.max(1, Math.ceil(total / PAGE));
 
   return (

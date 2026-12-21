@@ -11,11 +11,11 @@ export default async function Signups({ searchParams }: { searchParams: Promise<
   if (f.to) { parts.push("e.created_at <= ?"); params.push(`${f.to} 23:59:59`); }
   if (f.country) { parts.push("e.country = ?"); params.push(f.country); }
   if (f.format) { parts.push("e.format = ?"); params.push(f.format); }
-  const rows = all<{ id: number; created_at: string; first_name: string; email: string; country: string; format: string; purchase_interest: string; marketing_consent: number; referred_by: string | null; ref_code: string; refs: number }>(
+  const rows = await all<{ id: number; created_at: string; first_name: string; email: string; country: string; format: string; purchase_interest: string; marketing_consent: number; referred_by: string | null; ref_code: string; refs: number }>(
     `SELECT e.*, (SELECT COUNT(*) FROM early_access x WHERE x.referred_by = e.ref_code) refs FROM early_access e ${parts.length ? `WHERE ${parts.join(" AND ")}` : ""} ORDER BY e.id DESC LIMIT 500`,
     ...params,
   );
-  const { countries } = filterOptions();
+  const { countries } = await filterOptions();
   return (
     <>
       <h1>Early access</h1>

@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getContent } from "@/lib/content";
 
-export const metadata: Metadata = { title: "Privacy Policy", description: "How Colour My Story collects, uses and protects your personal information." };
+export const metadata: Metadata = { title: "Privacy Policy", description: "How Color Me collects, uses and protects your personal information." };
 
-export default function PrivacyPage() {
-  const site = getContent("site");
+export default async function PrivacyPage() {
+  const site = await getContent("site");
   return (
     <section className="page-hero">
       <div className="narrow prose">

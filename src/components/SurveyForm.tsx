@@ -97,7 +97,7 @@ export default function SurveyForm({ questions, editions }: { questions: Questio
       <div className="survey-shell stack" role="status">
         <div className="card center">
           <p className="script" style={{ fontSize: "2.6rem", margin: 0 }}>thank you</p>
-          <h2>You just helped shape Colour My Story.</h2>
+          <h2>You just helped shape Color Me.</h2>
           <p className="lead">
             Every answer is read. We&apos;ll use what you told us to decide what goes into the first edition, and what it should cost.
           </p>

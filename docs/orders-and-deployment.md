@@ -1,0 +1,44 @@
+﻿# Custom journal orders & deployment
+
+## How an order works
+
+1. The customer opens **/create** and chooses a **Personalised Individual Journal** (up to 12 photos of one person) or a **Personalised Couple Journal** (up to 6 photos, each tagged him / her / both of us).
+2. They upload photos. Each one is resized in the browser (max 2200 px JPEG), so uploads are small and fast. They see each photo as a colouring sketch in a live preview of their journal.
+3. They write their story (names, about, goals, memories, instructions), pick a design, dates, optional extra pages, pencils or not, and a quantity. The price is calculated live from the admin pricing settings.
+4. On **Review & submit** they flip through every page, check a summary, enter contact details and agree to the photo policy.
+5. Submitting runs three API calls: `POST /api/orders` (details), `POST /api/orders/{ref}/photos` once per photo, then `POST /api/orders/{ref}/submit`. The submit step emails the owner (`ORDER_NOTIFY_EMAIL`) and the customer.
+6. The customer gets a private tracking link, `/order/{ref}?t=…`.
+
+## Admin (/admin)
+
+- **Journal orders**: tabs for needs review, in progress, completed, rejected and unfinished uploads.
+- **Order detail** shows the photos (streamed privately, downloadable), the story, the instructions and the price. From there the owner can:
+  - **Accept** (optionally setting the final total) or **Reject**, with a message that is emailed to the customer.
+  - Change the status (being made, completed, and so on) and optionally email the customer.
+  - Add private notes. An activity log is kept automatically.
+  - **Download PDF**: the print-ready journal (US Letter), generated on the server by headless Chrome from the same templates as the customer preview, at higher portrait resolution. **Open proof** lets the owner adjust sketch detail and line strength before printing.
+  - **Print artwork (Gemini)**: generate colouring-book line art from each photo, check it, regenerate with extra instructions, or fall back to the automatic sketch. The PDF uses the artwork wherever it exists.
+  - Delete the photos after production, or delete the whole order.
+- **Printing prices**: standard prices, the promo on/off switch and promo prices, standard page count, and the price per extra page (leave it empty to price extra pages per order).
+
+## Services needed in production
+
+| Purpose | Service | Environment variables |
+|---|---|---|
+| Database | Turso (libSQL, SQLite-compatible) | `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` |
+| Photo storage (private) | Vercel Blob | `BLOB_READ_WRITE_TOKEN` (added when you connect the store) |
+| Email | Resend, with a verified sending domain | `RESEND_API_KEY`, `ORDER_EMAIL_FROM`, `ORDER_NOTIFY_EMAIL` |
+| AI print artwork | Google Gemini API (AI Studio key, billing on) | `GEMINI_API_KEY` (optional: `GEMINI_IMAGE_MODEL`, `GEMINI_IMAGE_SIZE`) |
+| Admin | – | `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, `SESSION_SECRET`, `NEXT_PUBLIC_SITE_URL` |
+
+Without a verified domain, Resend only delivers to your own account address, so customer emails need the domain.
+
+The database tables are created automatically on first request. Locally, without these variables, the site uses `./data/colourmystory.db`, saves photos in `./data/uploads/` and prints emails to the server log.
+
+## Deploy to Vercel
+
+1. Push to GitHub, then import the repository in Vercel.
+2. **Storage → Create → Blob**, then connect it to the project.
+3. Create a Turso database (`turso db create colorme`, then `turso db tokens create colorme`) and add the URL and token.
+4. Add the Resend and admin variables. Set `NEXT_PUBLIC_SITE_URL` to the live domain.
+5. Deploy. Then place a test order on the live site, check that both emails arrive, then accept the order and download its PDF from the admin.

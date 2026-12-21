@@ -1,4 +1,4 @@
-# Weekly Market Validation Report: Colour My Story
+# Weekly Market Validation Report: Color Me
 
 **Week:** ____ to ____  **Prepared by:** ____  **Date:** ____
 

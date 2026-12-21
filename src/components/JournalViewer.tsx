@@ -23,6 +23,8 @@ const THEMES: Record<string, string> = {
   January: "New beginnings: vision, affirmations, your 2027 goals and fresh-start plans.",
 };
 
+const thumbFor = (p: PageDef) => (p.image?.src.includes("/months/") ? p.image.src.replace(".webp", "-thumb.webp") : p.image?.src || "");
+
 const PAGES: PageDef[] = [
   { id: "cover", group: "Introduction", title: "Personalised cover", status: "in-development", note: "Example cover concept (Love Journal edition) showing how a couple's photo becomes the cover illustration.", image: { src: "/images/love-journal-cover.webp", alt: "Example cover: a couple drawn as a line-art sketch with roses and hearts, titled Color Me Love Journal 2027", w: 1000, h: 1000 } },
   { id: "about-me", group: "Introduction", title: "About Me", status: "in-development", note: "Your introduction, vision for the year, what you want to accomplish and your personal intentions.", render: () => <AboutMePage /> },
@@ -81,6 +83,16 @@ export default function JournalViewer({ initial }: { initial?: string }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [i, go]);
 
+  // Keep the selected page visible in the page list (horizontal strip on phones, column on desktop).
+  const listRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const list = listRef.current;
+    const btn = list?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (!list || !btn) return;
+    if (list.scrollWidth > list.clientWidth + 4) list.scrollTo({ left: btn.offsetLeft - 12, behavior: "smooth" });
+    else if (btn.offsetTop < list.scrollTop || btn.offsetTop > list.scrollTop + list.clientHeight - 60) list.scrollTo({ top: btn.offsetTop - 60, behavior: "smooth" });
+  }, [i]);
+
   // swipe support
   const touch = useRef<number | null>(null);
 
@@ -88,15 +100,18 @@ export default function JournalViewer({ initial }: { initial?: string }) {
 
   return (
     <div className="viewer">
-      <div className="viewer-list" role="tablist" aria-label="Journal pages">
+      <div ref={listRef} className="viewer-list" role="tablist" aria-label="Journal pages">
         {groups.map((g) => (
           <div key={g} style={{ display: "contents" }}>
             <div className="group">{g}</div>
             {PAGES.map((p, idx) =>
               p.group === g ? (
                 <button key={p.id} role="tab" aria-selected={idx === i} aria-current={idx === i} onClick={() => go(idx)}>
-                  {p.title}
-                  {p.status !== "confirmed" && <span className={`badge badge-${p.status}`} style={{ fontSize: "0.6rem", padding: "2px 7px" }}>{p.status === "concept" ? "concept" : "dev"}</span>}
+                  <span className={`vl-thumb vl-c${idx % 5}`} aria-hidden="true">
+                    {p.image ? <Image src={thumbFor(p)} alt="" width={40} height={52} sizes="40px" /> : <span>{p.title.charAt(0)}</span>}
+                  </span>
+                  <span className="vl-title">{p.title}</span>
+                  {p.status !== "confirmed" && <span className={`vl-dot vl-${p.status}`} title={p.status.replace("-", " ")} />}
                 </button>
               ) : null,
             )}
@@ -115,6 +130,8 @@ export default function JournalViewer({ initial }: { initial?: string }) {
             touch.current = null;
           }}
         >
+          <span className="viewer-count">{i + 1} / {PAGES.length}</span>
+          <button className="viewer-arrow prev" onClick={() => go(i - 1)} disabled={i === 0} aria-label="Previous page"><IconLeft /></button>
           <div key={page.id} className={`viewer-paper${page.image ? "" : " auto"}`} style={page.image ? { aspectRatio: `${page.image.w}/${page.image.h}` } : undefined}>
             {page.image ? (
               <Image src={page.image.src} alt={page.image.alt} width={page.image.w} height={page.image.h} sizes="(max-width: 900px) 92vw, 620px" onClick={() => setZoom(true)} priority={i === start} />
@@ -122,6 +139,8 @@ export default function JournalViewer({ initial }: { initial?: string }) {
               page.render?.()
             )}
           </div>
+          <button className="viewer-arrow next" onClick={() => go(i + 1)} disabled={i === PAGES.length - 1} aria-label="Next page"><IconRight /></button>
+          <div className="viewer-progress" aria-hidden="true"><span style={{ width: `${((i + 1) / PAGES.length) * 100}%` }} /></div>
         </div>
         <div className="viewer-meta" aria-live="polite">
           <div style={{ flex: 1, minWidth: 240 }}>
@@ -131,11 +150,7 @@ export default function JournalViewer({ initial }: { initial?: string }) {
             </div>
             <p className="muted small" style={{ margin: "6px 0 0" }}>{page.note}</p>
           </div>
-          <div className="viewer-controls">
-            <button className="round-btn" onClick={() => go(i - 1)} disabled={i === 0} aria-label="Previous page"><IconLeft /></button>
-            <span className="small muted" style={{ alignSelf: "center", minWidth: 54, textAlign: "center" }}>{i + 1} / {PAGES.length}</span>
-            <button className="round-btn" onClick={() => go(i + 1)} disabled={i === PAGES.length - 1} aria-label="Next page"><IconRight /></button>
-          </div>
+          {page.image && <button className="btn btn-soft btn-sm" onClick={() => setZoom(true)}>Zoom in</button>}
         </div>
       </div>
 

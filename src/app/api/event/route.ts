@@ -19,6 +19,18 @@ const EVENTS = new Set([
   "cta_click",
   "share_click",
   "experiment_exposure",
+  "builder_start",
+  "builder_theme",
+  "builder_photo",
+  "builder_preview",
+  "builder_coloured",
+  "builder_print",
+  "booking_submit",
+  "before_after_used",
+  "order_type",
+  "order_photo",
+  "order_review",
+  "order_submit",
 ]);
 
 const BOT_UA = /bot|crawl|spider|slurp|preview|headless|lighthouse/i;
@@ -67,7 +79,7 @@ export async function POST(req: Request) {
   const host = new URL(req.url).host;
   const external = referrer && !referrer.includes(host) ? referrer : null;
 
-  run(
+  await run(
     "INSERT INTO events(name, path, day_hash, visitor, session, referrer, source, country, device, variants, props) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
     name,
     str(body.path, 200),

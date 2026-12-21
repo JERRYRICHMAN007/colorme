@@ -24,7 +24,7 @@ export default function ContentEditor({ section, initial }: { section: string; i
         <button className="btn btn-primary btn-sm" disabled={pending || !!parseError}>{pending ? "Saving…" : "Save changes"}</button>
         <button
           className="btn btn-ghost btn-sm"
-          name="reset"
+          name="intent"
           value="1"
           disabled={pending}
           onClick={(e) => { if (!confirm("Restore the original defaults for this section? Your saved changes here will be lost.")) e.preventDefault(); }}

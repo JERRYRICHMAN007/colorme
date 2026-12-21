@@ -22,27 +22,27 @@ export const countryName = (c: string | null) => (c ? COUNTRY_NAMES[c] || c : "U
 
 /* ---------------- Audience ---------------- */
 
-export function audience(f: Filters) {
+export async function audience(f: Filters) {
   const w = where(f, { country: false });
   const pv = and(w, "name = 'pageview'");
-  const total = get<{ n: number }>(`SELECT COUNT(*) n FROM events ${pv}`, ...w.params)!.n;
+  const total = (await get<{ n: number }>(`SELECT COUNT(*) n FROM events ${pv}`, ...w.params))!.n;
   // unique visitors = distinct (day, daily hash) pairs, a cookieless approximation
-  const unique = get<{ n: number }>(`SELECT COUNT(DISTINCT substr(created_at,1,10) || day_hash) n FROM events ${pv}`, ...w.params)!.n;
-  const withId = get<{ n: number }>(`SELECT COUNT(DISTINCT visitor) n FROM events ${and(pv, "visitor IS NOT NULL")}`, ...w.params)!.n;
-  const returning = get<{ n: number }>(
+  const unique = (await get<{ n: number }>(`SELECT COUNT(DISTINCT substr(created_at,1,10) || day_hash) n FROM events ${pv}`, ...w.params))!.n;
+  const withId = (await get<{ n: number }>(`SELECT COUNT(DISTINCT visitor) n FROM events ${and(pv, "visitor IS NOT NULL")}`, ...w.params))!.n;
+  const returning = (await get<{ n: number }>(
     `SELECT COUNT(*) n FROM (SELECT visitor FROM events ${and(pv, "visitor IS NOT NULL")} GROUP BY visitor HAVING COUNT(DISTINCT substr(created_at,1,10)) > 1)`,
     ...w.params,
-  )!.n;
-  const daily = all<{ d: string; views: number; visitors: number }>(
+  ))!.n;
+  const daily = (await all<{ d: string; views: number; visitors: number }>(
     `SELECT substr(created_at,1,10) d, COUNT(*) views, COUNT(DISTINCT day_hash) visitors FROM events ${pv} GROUP BY d ORDER BY d DESC LIMIT 30`,
     ...w.params,
-  ).reverse();
-  const sources = all<{ label: string; n: number }>(`SELECT COALESCE(source,'direct') label, COUNT(DISTINCT substr(created_at,1,10)||day_hash) n FROM events ${pv} GROUP BY label ORDER BY n DESC LIMIT 12`, ...w.params);
-  const countriesEv = all<{ label: string; n: number }>(`SELECT COALESCE(country,'Unknown') label, COUNT(DISTINCT substr(created_at,1,10)||day_hash) n FROM events ${pv} GROUP BY label ORDER BY n DESC LIMIT 12`, ...w.params);
-  const devices = all<{ label: string; n: number }>(`SELECT COALESCE(device,'unknown') label, COUNT(DISTINCT substr(created_at,1,10)||day_hash) n FROM events ${pv} GROUP BY label ORDER BY n DESC`, ...w.params);
-  const pages = all<{ label: string; n: number }>(`SELECT COALESCE(path,'/') label, COUNT(*) n FROM events ${pv} GROUP BY label ORDER BY n DESC LIMIT 12`, ...w.params);
+  )).reverse();
+  const sources = await all<{ label: string; n: number }>(`SELECT COALESCE(source,'direct') label, COUNT(DISTINCT substr(created_at,1,10)||day_hash) n FROM events ${pv} GROUP BY label ORDER BY n DESC LIMIT 12`, ...w.params);
+  const countriesEv = await all<{ label: string; n: number }>(`SELECT COALESCE(country,'Unknown') label, COUNT(DISTINCT substr(created_at,1,10)||day_hash) n FROM events ${pv} GROUP BY label ORDER BY n DESC LIMIT 12`, ...w.params);
+  const devices = await all<{ label: string; n: number }>(`SELECT COALESCE(device,'unknown') label, COUNT(DISTINCT substr(created_at,1,10)||day_hash) n FROM events ${pv} GROUP BY label ORDER BY n DESC`, ...w.params);
+  const pages = await all<{ label: string; n: number }>(`SELECT COALESCE(path,'/') label, COUNT(*) n FROM events ${pv} GROUP BY label ORDER BY n DESC LIMIT 12`, ...w.params);
   // Countries people told us (survey + early access) — useful when hosting doesn't supply geo headers.
-  const declared = all<{ label: string; n: number }>(
+  const declared = await all<{ label: string; n: number }>(
     `SELECT country label, COUNT(*) n FROM (SELECT country, created_at FROM survey_responses UNION ALL SELECT country, created_at FROM early_access) ${where(f, { country: false }).sql ? where(f, { country: false }).sql + " AND country IS NOT NULL" : "WHERE country IS NOT NULL"} GROUP BY country ORDER BY n DESC LIMIT 12`,
     ...where(f, { country: false }).params,
   );
@@ -51,25 +51,28 @@ export function audience(f: Filters) {
 
 /* ---------------- Funnel ---------------- */
 
-function uniqueFor(names: string[], f: Filters) {
+async function uniqueFor(names: string[], f: Filters) {
   const w = where(f, { country: false });
-  return get<{ n: number }>(
+  return (await get<{ n: number }>(
     `SELECT COUNT(DISTINCT substr(created_at,1,10)||day_hash) n FROM events ${and(w, `name IN (${names.map(() => "?").join(",")})`)}`,
     ...w.params,
     ...names,
-  )!.n;
+  ))!.n;
 }
 
-export function funnel(f: Filters) {
+export async function funnel(f: Filters) {
   const ea = where(f, { formatOn: "ea" });
   const sv = where(f, { formatOn: "survey" });
-  const visitors = uniqueFor(["pageview"], f);
-  const explorers = uniqueFor(["explore_page_view", "journal_page_flip", "sketch_demo_used", "review_calculator_used"], f);
-  const interested = uniqueFor(["cta_click", "price_response", "edition_vote", "survey_start", "share_click"], f);
-  const surveyStarts = uniqueFor(["survey_start"], f);
-  const respondents = get<{ n: number }>(`SELECT COUNT(*) n FROM survey_responses ${sv.sql}`, ...sv.params)!.n;
-  const subscribers = get<{ n: number }>(`SELECT COUNT(*) n FROM early_access ${ea.sql}`, ...ea.params)!.n;
-  const buyers = get<{ n: number }>(`SELECT COUNT(*) n FROM early_access ${and(ea, "purchase_interest LIKE 'Yes%'")}`, ...ea.params)!.n;
+  const visitors = await uniqueFor(["pageview"], f);
+  const explorers = await uniqueFor(["explore_page_view", "journal_page_flip", "sketch_demo_used", "review_calculator_used", "builder_start", "builder_preview"], f);
+  const builders = await uniqueFor(["builder_preview"], f);
+  const bw = where(f);
+  const bookingRow = (await get<{ n: number; q: number | null }>(`SELECT COUNT(*) n, SUM(quantity) q FROM bookings ${and(bw, "status != 'cancelled'")}`, ...bw.params))!;
+  const interested = await uniqueFor(["cta_click", "price_response", "edition_vote", "survey_start", "share_click"], f);
+  const surveyStarts = await uniqueFor(["survey_start"], f);
+  const respondents = (await get<{ n: number }>(`SELECT COUNT(*) n FROM survey_responses ${sv.sql}`, ...sv.params))!.n;
+  const subscribers = (await get<{ n: number }>(`SELECT COUNT(*) n FROM early_access ${ea.sql}`, ...ea.params))!.n;
+  const buyers = (await get<{ n: number }>(`SELECT COUNT(*) n FROM early_access ${and(ea, "purchase_interest LIKE 'Yes%'")}`, ...ea.params))!.n;
   return {
     steps: [
       { label: "Website visitors", n: visitors },
@@ -78,9 +81,14 @@ export function funnel(f: Filters) {
       { label: "Survey respondents", n: respondents },
       { label: "Early-access subscribers", n: subscribers },
       { label: "Potential buyers (said yes)", n: buyers },
+      { label: "Built a journal preview", n: builders },
+      { label: "Booked a journal", n: bookingRow.n },
       { label: "Paying customers", n: 0, note: "Sales not open yet" },
     ],
     surveyStarts,
+    builders,
+    bookings: bookingRow.n,
+    bookedCopies: bookingRow.q || 0,
     completionRate: surveyStarts ? respondents / surveyStarts : null,
     visitorToSignup: visitors ? subscribers / visitors : null,
   };
@@ -90,10 +98,10 @@ export function funnel(f: Filters) {
 
 export type Dist = { label: string; n: number }[];
 
-export function surveyStats(f: Filters) {
+export async function surveyStats(f: Filters) {
   const w = where(f, { formatOn: "survey" });
-  const rows = all<{ answers: string; currency: string }>(`SELECT answers, currency FROM survey_responses ${w.sql}`, ...w.params);
-  const questions = getContent("survey");
+  const rows = await all<{ answers: string; currency: string }>(`SELECT answers, currency FROM survey_responses ${w.sql}`, ...w.params);
+  const questions = await getContent("survey");
   const parsed = rows.map((r) => ({ a: JSON.parse(r.answers) as Record<string, unknown>, cur: r.currency as "GHS" | "USD" }));
 
   const out = questions.map((q) => {
@@ -142,11 +150,11 @@ export function surveyStats(f: Filters) {
 
 /* ---------------- Editions & pricing ---------------- */
 
-export function editionStats(f: Filters) {
+export async function editionStats(f: Filters) {
   const w = where(f);
-  const editions = getContent("editions");
-  const favs = all<{ edition: string; n: number }>(`SELECT edition, COUNT(*) n FROM edition_interest ${and(w, "response='favourite'")} GROUP BY edition`, ...w.params);
-  const prices = all<{ edition: string; currency: string; price_shown: number; yes: number; maybe: number; no: number; total: number }>(
+  const editions = await getContent("editions");
+  const favs = await all<{ edition: string; n: number }>(`SELECT edition, COUNT(*) n FROM edition_interest ${and(w, "response='favourite'")} GROUP BY edition`, ...w.params);
+  const prices = await all<{ edition: string; currency: string; price_shown: number; yes: number; maybe: number; no: number; total: number }>(
     `SELECT edition, currency, price_shown, SUM(response='yes') yes, SUM(response='maybe') maybe, SUM(response='no') no, COUNT(*) total
      FROM edition_interest ${and(w, "response IN ('yes','maybe','no')")} GROUP BY edition, currency, price_shown ORDER BY edition, currency, price_shown`,
     ...w.params,
@@ -160,20 +168,20 @@ export function editionStats(f: Filters) {
 
 /* ---------------- Customer interest ---------------- */
 
-export function interest(f: Filters) {
+export async function interest(f: Filters) {
   const ea = where(f, { formatOn: "ea" });
   const sv = where(f, { formatOn: "survey" });
-  const q = (sql: string, w: ReturnType<typeof where>) => get<{ n: number }>(sql, ...w.params)!.n;
+  const q = async (sql: string, w: ReturnType<typeof where>) => (await get<{ n: number }>(sql, ...w.params))!.n;
   return {
-    signups: q(`SELECT COUNT(*) n FROM early_access ${ea.sql}`, ea),
-    optedIn: q(`SELECT COUNT(*) n FROM early_access ${and(ea, "marketing_consent=1")}`, ea),
-    purchase: q(`SELECT COUNT(*) n FROM early_access ${and(ea, "purchase_interest LIKE 'Yes%'")}`, ea),
-    gifting: q(`SELECT COUNT(*) n FROM early_access ${and(ea, "purchase_interest LIKE '%gift%'")}`, ea) + q(`SELECT COUNT(*) n FROM survey_responses ${and(sv, "json_extract(answers,'$.buyer') IN ('As a gift','Both')")}`, sv),
-    personalised: q(`SELECT COUNT(*) n FROM survey_responses ${and(sv, "json_extract(answers,'$.portrait') LIKE 'Yes%'")}`, sv),
-    referred: q(`SELECT COUNT(*) n FROM early_access ${and(ea, "referred_by IS NOT NULL")}`, ea),
-    formats: all<{ label: string; n: number }>(`SELECT COALESCE(format,'Not sure') label, COUNT(*) n FROM early_access ${ea.sql} GROUP BY label ORDER BY n DESC`, ...ea.params),
-    interests: all<{ label: string; n: number }>(`SELECT COALESCE(purchase_interest,'Just curious') label, COUNT(*) n FROM early_access ${ea.sql} GROUP BY label ORDER BY n DESC`, ...ea.params),
-    topReferrers: all<{ label: string; n: number }>(
+    signups: await q(`SELECT COUNT(*) n FROM early_access ${ea.sql}`, ea),
+    optedIn: await q(`SELECT COUNT(*) n FROM early_access ${and(ea, "marketing_consent=1")}`, ea),
+    purchase: await q(`SELECT COUNT(*) n FROM early_access ${and(ea, "purchase_interest LIKE 'Yes%'")}`, ea),
+    gifting: await q(`SELECT COUNT(*) n FROM early_access ${and(ea, "purchase_interest LIKE '%gift%'")}`, ea) + await q(`SELECT COUNT(*) n FROM survey_responses ${and(sv, "json_extract(answers,'$.buyer') IN ('As a gift','Both')")}`, sv),
+    personalised: await q(`SELECT COUNT(*) n FROM survey_responses ${and(sv, "json_extract(answers,'$.portrait') LIKE 'Yes%'")}`, sv),
+    referred: await q(`SELECT COUNT(*) n FROM early_access ${and(ea, "referred_by IS NOT NULL")}`, ea),
+    formats: await all<{ label: string; n: number }>(`SELECT COALESCE(format,'Not sure') label, COUNT(*) n FROM early_access ${ea.sql} GROUP BY label ORDER BY n DESC`, ...ea.params),
+    interests: await all<{ label: string; n: number }>(`SELECT COALESCE(purchase_interest,'Just curious') label, COUNT(*) n FROM early_access ${ea.sql} GROUP BY label ORDER BY n DESC`, ...ea.params),
+    topReferrers: await all<{ label: string; n: number }>(
       `SELECT r.first_name || ' (' || r.ref_code || ')' label, COUNT(*) n FROM early_access e JOIN early_access r ON r.ref_code = e.referred_by ${ea.sql.replace(/created_at/g, "e.created_at").replace(/country/g, "e.country").replace(/format/g, "e.format")} GROUP BY r.id ORDER BY n DESC LIMIT 5`,
       ...ea.params,
     ),
@@ -193,9 +201,9 @@ export function themes(texts: string[], top = 15): Dist {
   return [...counts.entries()].filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1]).slice(0, top).map(([label, n]) => ({ label, n }));
 }
 
-export function feedbackStats(f: Filters) {
+export async function feedbackStats(f: Filters) {
   const w = where(f);
-  const rows = all<{ love: string | null; improve: string | null; add_features: string | null; suggestions: string | null; impression: string | null; likelihood: number | null; status: string }>(
+  const rows = await all<{ love: string | null; improve: string | null; add_features: string | null; suggestions: string | null; impression: string | null; likelihood: number | null; status: string }>(
     `SELECT love, improve, add_features, suggestions, impression, likelihood, status FROM feedback ${and(w, "status != 'spam'")}`,
     ...w.params,
   );
@@ -218,30 +226,30 @@ export function feedbackStats(f: Filters) {
 
 /* ---------------- Experiments ---------------- */
 
-export function experimentStats(f: Filters) {
-  const exps = getContent("experiments");
+export async function experimentStats(f: Filters) {
+  const exps = await getContent("experiments");
   const w = where(f, { country: false });
-  return exps.map((e) => ({
+  return Promise.all(exps.map(async (e) => ({
     e,
-    variants: e.variants.map((v) => {
+    variants: await Promise.all(e.variants.map(async (v) => {
       const path = `$.${e.id}`;
-      const exposed = get<{ n: number }>(
+      const exposed = (await get<{ n: number }>(
         `SELECT COUNT(DISTINCT substr(created_at,1,10)||day_hash) n FROM events ${and(w, "name='pageview' AND json_extract(variants, ?) = ?")}`,
         ...w.params, path, v.id,
-      )!.n;
-      const signups = get<{ n: number }>(`SELECT COUNT(*) n FROM early_access ${and(where(f, { country: false }), "json_extract(variants, ?) = ?")}`, ...where(f, { country: false }).params, path, v.id)!.n;
-      const surveys = get<{ n: number }>(`SELECT COUNT(*) n FROM survey_responses ${and(where(f, { country: false }), "json_extract(variants, ?) = ?")}`, ...where(f, { country: false }).params, path, v.id)!.n;
+      ))!.n;
+      const signups = (await get<{ n: number }>(`SELECT COUNT(*) n FROM early_access ${and(where(f, { country: false }), "json_extract(variants, ?) = ?")}`, ...where(f, { country: false }).params, path, v.id))!.n;
+      const surveys = (await get<{ n: number }>(`SELECT COUNT(*) n FROM survey_responses ${and(where(f, { country: false }), "json_extract(variants, ?) = ?")}`, ...where(f, { country: false }).params, path, v.id))!.n;
       return { v, exposed, signups, surveys, rate: exposed ? signups / exposed : null, surveyRate: exposed ? surveys / exposed : null };
-    }),
-  }));
+    })),
+  })));
 }
 
 /* ---------------- Filters helpers ---------------- */
 
-export function filterOptions() {
-  const countries = all<{ c: string }>(
+export async function filterOptions() {
+  const countries = (await all<{ c: string }>(
     "SELECT DISTINCT country c FROM (SELECT country FROM survey_responses UNION SELECT country FROM early_access UNION SELECT country FROM feedback) WHERE country IS NOT NULL ORDER BY c",
-  ).map((r) => r.c);
+  )).map((r) => r.c);
   return { countries, formats: ["Printed", "Digital", "Both"] };
 }
 

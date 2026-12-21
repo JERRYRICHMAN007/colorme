@@ -5,7 +5,7 @@ import { all } from "@/lib/db";
 
 export const metadata: Metadata = {
   title: "Community Feedback & Reviews",
-  description: "What people think about Colour My Story, and how you can help shape it. Market feedback is kept separate from verified customer reviews.",
+  description: "What people think about Color Me, and how you can help shape it. Market feedback is kept separate from verified customer reviews.",
 };
 
 type Fb = { id: number; created_at: string; display_name: string | null; country: string | null; love: string | null; improve: string | null; add_features: string | null; impression: string | null; kind: string };
@@ -23,8 +23,8 @@ function Quote({ f }: { f: Fb }) {
   );
 }
 
-export default function CommunityPage() {
-  const approved = all<Fb>("SELECT * FROM feedback WHERE status='approved' AND public_consent=1 ORDER BY created_at DESC LIMIT 60");
+export default async function CommunityPage() {
+  const approved = await all<Fb>("SELECT * FROM feedback WHERE status='approved' AND public_consent=1 ORDER BY created_at DESC LIMIT 60");
   const market = approved.filter((f) => f.kind === "concept" && (f.love || f.add_features || f.improve));
   const verified = approved.filter((f) => f.kind === "verified");
 

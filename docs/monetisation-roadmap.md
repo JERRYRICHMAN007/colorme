@@ -1,4 +1,4 @@
-# Monetisation Roadmap: Colour My Story
+# Monetisation Roadmap: Color Me
 
 > **Important:** this roadmap is a framework to fill with real quotes and real survey data. Figures marked *(placeholder)* are not research results. Get **at least 3 written quotes** from printers and couriers before setting prices.
 

@@ -21,7 +21,7 @@ export function verifyPassword(password: string, stored: string | undefined): bo
 
 export async function requireAdmin(): Promise<{ email: string } | null> {
   const jar = await cookies();
-  return verifySessionToken(jar.get(SESSION_COOKIE)?.value);
+  return await verifySessionToken(jar.get(SESSION_COOKIE)?.value);
 }
 
 /* ---------- Request helpers ---------- */

@@ -1,0 +1,18 @@
+@page { size: 8.5in 11in; margin: 0; }
+.proof { background: #e9e3ec; min-height: 100vh; padding: 70px 0 40px; display: grid; justify-items: center; gap: 24px; }
+.proof.is-pdf { background: #fff; padding: 0; gap: 0; }
+.proof-page { width: 8.5in; height: 11in; overflow: hidden; background: #fff; box-shadow: 0 10px 30px rgba(43, 23, 54, .18); break-after: page; page-break-after: always; }
+.proof.is-pdf .proof-page { box-shadow: none; }
+.proof-page .bj-page { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; box-shadow: none; }
+.proof-bar { position: fixed; z-index: 10; top: 0; left: 0; right: 0; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; padding: 10px 18px; background: rgba(34, 18, 43, .92); color: #fff; font: 14px/1.3 system-ui, sans-serif; backdrop-filter: blur(10px); }
+.proof-bar a, .proof-bar button { color: #fff; }
+.proof-bar label { display: inline-flex; gap: 6px; align-items: center; }
+.proof-bar button, .proof-bar a.primary { border: 0; border-radius: 99px; padding: 8px 16px; background: rgba(255, 255, 255, .16); cursor: pointer; text-decoration: none; font: inherit; }
+.proof-bar a.primary { background: #e8197d; font-weight: 700; }
+.proof-wait { font: 16px system-ui, sans-serif; color: #444; }
+@media print {
+  .proof { background: #fff; padding: 0; gap: 0; }
+  .proof-bar { display: none; }
+  .proof-page { box-shadow: none; }
+}
+.proof-page:last-child { break-after: auto; page-break-after: auto; }

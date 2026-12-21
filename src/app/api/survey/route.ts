@@ -8,7 +8,7 @@ export async function POST(req: Request) {
   if (g instanceof Response) return g;
   const { body, info } = g;
 
-  const questions = getContent("survey");
+  const questions = await getContent("survey");
   const raw = (body.answers ?? {}) as Record<string, unknown>;
   const answers: Record<string, unknown> = {};
 
@@ -43,7 +43,7 @@ export async function POST(req: Request) {
   const country = str(body.country, 60) || info.country;
   const currency = body.currency === "USD" ? "USD" : "GHS";
 
-  run(
+  await run(
     "INSERT INTO survey_responses(country, currency, answers, variants, source, visitor) VALUES(?,?,?,?,?,?)",
     country,
     currency,

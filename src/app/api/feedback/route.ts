@@ -20,7 +20,7 @@ export async function POST(req: Request) {
   // the founder from the dashboard once a real order can be matched.
   const status = spammyText(love, improve, addFeatures, suggestions) ? "spam" : "pending";
 
-  run(
+  await run(
     `INSERT INTO feedback(kind, display_name, country, love, improve, add_features, impression, likelihood, suggestions, public_consent, status)
      VALUES('concept',?,?,?,?,?,?,?,?,?,?)`,
     str(body.displayName, 40),

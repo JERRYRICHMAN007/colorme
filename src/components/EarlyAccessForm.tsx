@@ -53,10 +53,10 @@ export default function EarlyAccessForm({ compact = false }: { compact?: boolean
         <p className="eyebrow">You&apos;re on the list</p>
         <h3>Welcome to the founding circle.</h3>
         <p className="muted">
-          Thank you for believing in Colour My Story this early. If you opted in, we&apos;ll email you before orders open, and never more than we need to.
+          Thank you for believing in Color Me this early. If you opted in, we&apos;ll email you before orders open, and never more than we need to.
         </p>
         <p className="label" style={{ marginTop: 18 }}>Know someone who&apos;d love this? Share your personal link:</p>
-        <ShareButtons url={link} text="I just joined early access for Colour My Story, a personalised journal you plan, colour and remember. Have a look:" />
+        <ShareButtons url={link} text="I just joined early access for Color Me, a personalised journal you plan, colour and remember. Have a look:" />
         <p style={{ marginTop: 18 }}>
           <Link href="/help-us-create" className="link-arrow">Have 3 minutes? Help shape the first edition →</Link>
         </p>

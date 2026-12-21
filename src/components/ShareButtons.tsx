@@ -1,11 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { track } from "@/lib/track";
 
 export default function ShareButtons({ url, text, image }: { url?: string; text: string; image?: string }) {
   const [copied, setCopied] = useState(false);
-  const target = url || (typeof window !== "undefined" ? window.location.href : "");
+  // Resolved after mount so server and client render the same markup.
+  const [target, setTarget] = useState(url && /^https?:/.test(url) ? url : "");
+  useEffect(() => {
+    setTarget(url ? new URL(url, window.location.origin).toString() : window.location.href);
+  }, [url]);
   const u = encodeURIComponent(target);
   const t = encodeURIComponent(text);
   const links = [

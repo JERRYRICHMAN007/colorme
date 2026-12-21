@@ -11,6 +11,10 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // libSQL ships a native driver for local files; keep it out of the bundle.
+  serverExternalPackages: ["@libsql/client", "libsql", "@sparticuz/chromium", "puppeteer-core"],
+  // The PDF generator needs the packaged Chromium binary on Vercel.
+  outputFileTracingIncludes: { "/api/admin/orders/[ref]/pdf": ["./node_modules/@sparticuz/chromium/bin/**"] },
   images: { formats: ["image/avif", "image/webp"] },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

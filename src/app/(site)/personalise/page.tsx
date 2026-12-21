@@ -7,7 +7,7 @@ import { IconCamera, IconCheck, IconLock, IconShield } from "@/components/Icons"
 
 export const metadata: Metadata = {
   title: "Personalise Your Journal",
-  description: "See how your own photographs become black-and-white colouring sketches inside your Colour My Story journal. Try a private, on-device preview.",
+  description: "See how your own photographs become black-and-white colouring sketches inside your Color Me journal. Try a private, on-device preview.",
 };
 
 const PORTRAITS = ["january", "april", "july", "october"];
@@ -25,8 +25,9 @@ export default function PersonalisePage() {
               place them on your monthly pages with plenty of room left to write.
             </p>
             <div className="row" style={{ marginTop: 24 }}>
-              <a href="#try" className="btn btn-primary">Try a private preview</a>
-              <Link href="/editions" className="btn btn-ghost">See editions</Link>
+              <Link href="/create" className="btn btn-primary">Create your journal</Link>
+            <a href="#try" className="btn btn-ghost">Try a single photo</a>
+              
             </div>
           </div>
           <div className="grid-2" style={{ gap: 14 }}>

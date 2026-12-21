@@ -12,7 +12,13 @@
         "typecheck": "tsc --noEmit"
     },
     "dependencies": {
+        "@libsql/client": "^0.15.15",
+        "@mediapipe/tasks-vision": "^1.5.0",
+        "@sparticuz/chromium": "^158.0.1",
+        "@vercel/blob": "^3.0.1",
         "next": "15.5.31",
+        "pdf-lib": "1.17",
+        "puppeteer-core": "^26.3.0",
         "react": "19.1.0",
         "react-dom": "19.1.0",
         "server-only": "^0.0.1"

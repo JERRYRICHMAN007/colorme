@@ -82,7 +82,7 @@ The app needs a server that keeps the database file between restarts. Good low-c
 
 > Serverless hosts without a persistent disk (plain Vercel/Netlify) will lose the SQLite file. If you want those, move the data layer (`src/lib/db.ts` + `src/lib/stats.ts`) to a hosted Postgres such as Neon or Supabase (free tiers).
 
-Production environment variables: see `.env.example`. **Always** set `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, `SESSION_SECRET` and `NEXT_PUBLIC_SITE_URL`.
+Production environment variables: see `.env.example`. **Always** set `ADMIN_LOGINS` (one or more `email=hash` entries, separated by `;`), `SESSION_SECRET` and `NEXT_PUBLIC_SITE_URL`.
 
 Notes for production:
 - Rate limiting is per server instance and uses the `X-Forwarded-For` header, so run behind a proxy (Cloudflare/Nginx) that sets it.

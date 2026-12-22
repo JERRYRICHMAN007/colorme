@@ -1,4 +1,4 @@
-﻿# Custom journal orders & deployment
+# Custom journal orders & deployment
 
 ## How an order works
 
@@ -29,7 +29,7 @@
 | Photo storage (private) | Vercel Blob | `BLOB_READ_WRITE_TOKEN` (added when you connect the store) |
 | Email | Resend, with a verified sending domain | `RESEND_API_KEY`, `ORDER_EMAIL_FROM`, `ORDER_NOTIFY_EMAIL` |
 | AI print artwork | Google Gemini API (AI Studio key, billing on) | `GEMINI_API_KEY` (optional: `GEMINI_IMAGE_MODEL`, `GEMINI_IMAGE_SIZE`) |
-| Admin | – | `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, `SESSION_SECRET`, `NEXT_PUBLIC_SITE_URL` |
+| Admin | – | `ADMIN_LOGINS` (one or more `email=hash` entries, separated by `;`), `SESSION_SECRET`, `NEXT_PUBLIC_SITE_URL` |
 
 Without a verified domain, Resend only delivers to your own account address, so customer emails need the domain.
 

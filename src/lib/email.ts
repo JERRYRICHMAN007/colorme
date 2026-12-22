@@ -25,7 +25,7 @@ export async function sendEmail(to: string, subject: string, html: string, reply
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from, to: [to], subject, html, ...(replyTo ? { reply_to: replyTo } : {}) }),
+      body: JSON.stringify({ from, to: to.split(/[,;]/).map((s) => s.trim()).filter(Boolean), subject, html, ...(replyTo ? { reply_to: replyTo } : {}) }),
     });
     if (r.ok) return { ok: true, status: "sent" };
     const text = await r.text();
@@ -37,6 +37,7 @@ export async function sendEmail(to: string, subject: string, html: string, reply
   }
 }
 
+/** Where new-order emails go: ORDER_NOTIFY_EMAIL (several addresses separated by commas). */
 export const notifyAddress = () => process.env.ORDER_NOTIFY_EMAIL || process.env.ADMIN_EMAIL || "";
 export const siteUrl = () => SITE_URL;
 

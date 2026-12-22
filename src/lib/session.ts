@@ -66,6 +66,26 @@ export async function verifyCustomerToken(token: string | undefined | null): Pro
   return { id: Number(json.c) };
 }
 
+/**
+ * Admin logins. ADMIN_LOGINS holds one or more "email=salt:hash" entries separated by ";".
+ * Falls back to the single ADMIN_EMAIL / ADMIN_PASSWORD_HASH pair if ADMIN_LOGINS isn't set.
+ */
+export function adminLogins(): { email: string; hash: string }[] {
+  const list = (process.env.ADMIN_LOGINS || "")
+    .split(";")
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((s) => {
+      const i = s.indexOf("=");
+      return { email: s.slice(0, i).trim().toLowerCase(), hash: s.slice(i + 1).trim() };
+    })
+    .filter((x) => x.email && x.hash);
+  if (list.length) return list;
+  const email = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+  const hash = process.env.ADMIN_PASSWORD_HASH || "";
+  return email && hash ? [{ email, hash }] : [];
+}
+
 export async function verifySessionToken(token: string | undefined | null): Promise<{ email: string } | null> {
   if (!token) return null;
   const [payload, sig] = token.split(".");
@@ -79,7 +99,10 @@ export async function verifySessionToken(token: string | undefined | null): Prom
     const json = JSON.parse(atob(payload.replace(/-/g, "+").replace(/_/g, "/")));
     if (typeof json.x !== "number" || json.x < Date.now() / 1000) return null;
     if (json.k !== undefined || typeof json.e !== "string") return null; // only admin tokens
-    return { email: String(json.e) };
+    // a removed admin's old session stops working straight away
+    const email = String(json.e).toLowerCase();
+    if (!adminLogins().some((a) => a.email === email)) return null;
+    return { email };
   } catch {
     return null;
   }

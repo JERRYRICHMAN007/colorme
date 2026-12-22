@@ -36,8 +36,7 @@ export default async function AboutPage() {
               It gives you a creative way to plan your life, watch your growth, preserve meaningful experiences and look back at how far you&apos;ve come.
             </p>
             <p>
-              Every month opens with a portrait you can colour, often of you. Beside it is room to write what matters: your money goals and your faith,
-              your career and your relationships, your plans for the week and the things you&apos;re grateful for.
+              Each month opens with a portrait to colour, often of you, with space for your goals, faith, career, relationships, weekly plans and gratitude.
             </p>
             <p>
               Then, when the year ends, you sit down with your journal and see it honestly: what you planned, what you achieved, what you learned and what

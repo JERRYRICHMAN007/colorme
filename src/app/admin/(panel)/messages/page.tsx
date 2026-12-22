@@ -6,7 +6,7 @@ export default async function Messages() {
   return (
     <>
       <h1>Messages</h1>
-      <p className="muted">From the contact form. Reply from your own email. Privacy requests must be handled promptly.</p>
+      <p className="muted">From the contact form. Reply from your email. Handle privacy requests quickly.</p>
       <div className="stack" style={{ marginTop: 16 }}>
         {rows.map((r) => (
           <article key={r.id} className="panel" style={{ opacity: r.status === "done" ? 0.6 : 1 }}>

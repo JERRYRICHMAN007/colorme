@@ -23,7 +23,7 @@ export default async function FeedbackAdmin({ searchParams }: { searchParams: Pr
     <>
       <h1>Feedback &amp; reviews</h1>
       <p className="muted">
-        Approve feedback to show it on the Community page. Only items where the person ticked &ldquo;you may show my feedback&rdquo; ever appear publicly.
+        Approve feedback to show it on the Community page. Only people who said yes can appear.
       </p>
       <FilterBar f={f} countries={countries} showFormat={false} exportType="feedback" />
       <div className="row no-print" style={{ marginTop: 10 }}>
@@ -78,7 +78,7 @@ export default async function FeedbackAdmin({ searchParams }: { searchParams: Pr
 
       <section className="panel" style={{ marginTop: 16, maxWidth: 720 }}>
         <h2>Add a verified customer review</h2>
-        <p className="small muted">Only after sales open, for a real customer with a real order. Paste their words exactly, with their permission. Never write reviews yourself.</p>
+        <p className="small muted">Real customers only, in their own words, with their permission.</p>
         <form action={addVerifiedReview} className="form-grid">
           <div className="field"><label htmlFor="vr-order">Order reference</label><input id="vr-order" name="order" className="input" required /></div>
           <div className="field"><label htmlFor="vr-name">Display name</label><input id="vr-name" name="name" className="input" /></div>

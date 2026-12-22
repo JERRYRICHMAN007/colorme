@@ -795,3 +795,4 @@ h2 { margin-bottom: 0.45em; }
   .account-intro .lead { margin-bottom: 18px; }
   .account-layout .account-perks { margin-top: 26px; }
 }
+.link-btn { background: none; border: 0; padding: 0; color: #c2106a; font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }

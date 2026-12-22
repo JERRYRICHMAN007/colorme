@@ -21,8 +21,7 @@ export default function PersonalisePage() {
             <p className="eyebrow">Personalisation <span className="badge badge-in-development" style={{ marginLeft: 8 }}>in development</span></p>
             <h1>Your photos, turned into art you colour</h1>
             <p className="lead">
-              We turn your favourite photographs into clean black-and-white line art with defined outlines, white backgrounds and recognisable features, then
-              place them on your monthly pages with plenty of room left to write.
+              We turn your favourite photos into clean line art with clear outlines and recognisable faces, placed on your monthly pages with room to write.
             </p>
             <div className="row" style={{ marginTop: 24 }}>
               <Link href="/create" className="btn btn-primary">Create your journal</Link>

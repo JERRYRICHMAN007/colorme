@@ -64,8 +64,8 @@ export default function ArtworkPanel({ ref_, photos, enabled, model }: { ref_: s
         <div>
           <h3 style={{ margin: 0 }}>Print artwork ({done} of {photos.length} ready)</h3>
           <p className="small muted" style={{ margin: "4px 0 0", maxWidth: 640 }}>
-            AI redraws each photo as colouring-book line art. Check every portrait, regenerate any you don&apos;t like, then download the PDF.
-            Photos without artwork print with the automatic sketch. Free Cloudflare allowance: about 80 images a day on Standard, or about 6 a day on Best likeness (resets at midnight UTC).
+            Turns each photo into colouring line art. Check each one, redo any you don&apos;t like, then download the PDF.
+            Free each day: about 80 on Standard, 6 on Best likeness.
           </p>
         </div>
         {enabled && photos.length > 0 && (

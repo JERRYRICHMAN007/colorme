@@ -2,7 +2,7 @@
 
 import Logo from "../Logo";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 const LINKS = [
@@ -45,10 +45,24 @@ function useTableLabels(path: string) {
 
 export default function AdminNav({ email }: { email: string }) {
   const path = usePathname();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
+  // the section just tapped: highlighted straight away, before its page has loaded
+  const [pending, setPending] = useState<string | null>(null);
   useTableLabels(path);
 
-  useEffect(() => setOpen(false), [path]);
+  useEffect(() => {
+    setOpen(false);
+    setPending(null);
+  }, [path]);
+  // warm up every section in the background so taps open quickly
+  useEffect(() => {
+    const t = setTimeout(() => LINKS.forEach((l) => router.prefetch(l.href)), 300);
+    return () => clearTimeout(t);
+  }, [router]);
+  useEffect(() => {
+    if (open) LINKS.forEach((l) => router.prefetch(l.href));
+  }, [open, router]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -60,10 +74,17 @@ export default function AdminNav({ email }: { email: string }) {
     };
   }, [open]);
 
-  const current = LINKS.find((l) => isCurrent(path, l.href))?.label ?? "Dashboard";
+  const activeHref = pending ?? path;
+  const current = LINKS.find((l) => isCurrent(activeHref, l.href))?.label ?? "Dashboard";
+  const go = (href: string) => {
+    if (isCurrent(path, href) && path === href) return setOpen(false);
+    setPending(href);
+    setOpen(false);
+  };
 
   return (
     <aside className={`admin-side${open ? " open" : ""}`}>
+      {pending && <div className="admin-progress" role="progressbar" aria-label="Opening page" />}
       <div className="admin-top">
         <Link href="/admin" className="brand"><Logo tone="dark" /></Link>
         <span className="admin-current">{current}</span>
@@ -86,7 +107,15 @@ export default function AdminNav({ email }: { email: string }) {
           <button type="button" className="drawer-close" aria-label="Close menu" onClick={() => setOpen(false)}>✕</button>
         </div>
         {LINKS.map((l) => (
-          <Link key={l.href} href={l.href} aria-current={isCurrent(path, l.href) ? "page" : undefined}>{l.label}</Link>
+          <Link
+            key={l.href}
+            href={l.href}
+            prefetch
+            onClick={() => go(l.href)}
+            aria-current={isCurrent(activeHref, l.href) ? "page" : undefined}
+          >
+            {l.label}
+          </Link>
         ))}
         <Link href="/" target="_blank">View website ↗</Link>
         <form action="/api/admin/logout" method="post" className="admin-signout">

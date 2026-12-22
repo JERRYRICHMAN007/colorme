@@ -13,7 +13,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
   return (
     <>
       <h1>Overview</h1>
-      <p className="muted">Real data only. Every number here comes from actual visitors. Country and format filters apply to survey and sign-up data.</p>
+      <p className="muted">Real numbers from real visitors.</p>
       <FilterBar f={f} countries={countries} exportType="events" />
 
       <div className="kpis">
@@ -39,7 +39,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
             ))}
           </div>
           <p className="small muted" style={{ marginTop: 12 }}>
-            Explorers flipped sample pages or used a demo. &ldquo;Interested&rdquo; clicked a call to action, answered a price question or started the survey. Visitors are counted per day without cookies.
+            Explorers looked at sample pages. Interested visitors clicked a button or started the survey.
           </p>
         </section>
         <section className="panel">
@@ -62,7 +62,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
 
       <section className="panel">
         <h2>A/B experiments</h2>
-        <p className="small muted">Change only one thing per experiment. Wait for at least ~100 visitors per variant before drawing conclusions. Turn experiments on or off under Edit content → experiments.</p>
+        <p className="small muted">Wait for about 100 visitors per version before deciding. Turn tests on or off in Edit content → Tests.</p>
         {exps.map(({ e, variants }) => (
           <div key={e.id} style={{ marginTop: 16 }}>
             <h3>{e.id} <span className={`tag ${e.active ? "approved" : ""}`}>{e.active ? "running" : "off"}</span></h3>

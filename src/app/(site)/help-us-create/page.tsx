@@ -17,8 +17,7 @@ export default async function HelpUsCreatePage() {
           <p className="eyebrow">Help us create it</p>
           <h1>Your opinion could shape the journal of the future.</h1>
           <p className="lead">
-            We are building something special, and we want to build it with you. Tell us what you would love to see in a personalised journal designed to
-            help you plan, grow, reflect and preserve your memories.
+            We&apos;re building this with you. Tell us what you&apos;d love in a journal that helps you plan, grow, reflect and remember.
           </p>
         </div>
       </section>

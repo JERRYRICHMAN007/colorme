@@ -20,8 +20,7 @@ export default async function Signups({ searchParams }: { searchParams: Promise<
     <>
       <h1>Early access</h1>
       <p className="muted">
-        {rows.length} sign-ups shown · {rows.filter((r) => r.marketing_consent).length} agreed to receive emails. Only email people with consent = yes. The CSV
-        includes each person&apos;s unsubscribe token: add <code>/unsubscribe?token=…</code> to every email.
+        {rows.length} sign-ups shown · {rows.filter((r) => r.marketing_consent).length} agreed to emails. Only email people who said yes, and include the unsubscribe link from the download.
       </p>
       <FilterBar f={f} countries={countries} exportType="early_access" />
       <div className="panel" style={{ marginTop: 16 }}>

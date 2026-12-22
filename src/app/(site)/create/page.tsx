@@ -41,8 +41,7 @@ export default async function CreatePage() {
                 Your photos. Your story. <span className="rainbow-text">Your journal.</span>
               </h1>
               <p className="lead">
-                We&apos;re putting the finishing touches on ordering. Very soon you&apos;ll be able to upload your photos, tell us your story and preview
-                every page of your own Color Me journal, then we print it and deliver it to you.
+                Ordering opens very soon. Upload your photos, tell your story and preview every page. We print your journal and deliver it to you.
               </p>
               <div className="row" style={{ marginTop: 24 }}>
                 <TrackedLink href="/early-access" cta="soon_early_access" className="btn btn-primary">Tell me when it opens</TrackedLink>

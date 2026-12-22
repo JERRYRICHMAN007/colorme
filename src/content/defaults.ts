@@ -177,9 +177,9 @@ export const DEFAULT_CONTENT: ContentMap = {
   ],
 
   faq: [
-    { q: "Can I order a journal now?", a: "Very soon. We're finishing the ordering system and testing it carefully first. Join early access and we'll tell you the moment it opens. When it does, you'll choose an individual or couple journal, upload your photos, tell us your story and preview every page. We review every order and confirm the price with you before you pay." },
-    { q: "How do my photos become colouring sketches?", a: "You'll see a sketch preview of every photo while you create your order. After we accept it, our designers turn your photos into clean black-and-white portraits for colouring and place them on your cover and monthly pages." },
-    { q: "Do I get a PDF or digital copy?", a: "No. Color Me is a printed journal. The preview on the website shows you how your design will look, and once you're happy and we accept your order, we print your journal and deliver it to you (or you pick it up). We don't send downloadable files." },
+    { q: "Can I order a journal now?", a: "Very soon. Join early access and we'll tell you when it opens. Then you create an account, add your photos and story, and preview every page. You pay only after we confirm the price." },
+    { q: "How do my photos become colouring sketches?", a: "You'll see a sketch of each photo as you order. Once we accept it, we turn them into clean colouring portraits for your cover and monthly pages." },
+    { q: "Do I get a PDF or digital copy?", a: "No, it's a printed journal. The preview shows how it will look. Once we accept your order, we print it and deliver it, or you pick it up." },
     { q: "What happens to my photos?", a: "They're stored privately and used only to make your journal. Only our team can see them, and we delete them after your order is complete, as described in our Photo & Data Policy." },
     { q: "How many photos can I upload?", a: "Up to 12 photos of one person for an individual journal, or up to 6 photos of the two of you for a couple journal. Fewer photos is fine: the months share them." },
     { q: "Do you deliver outside Ghana?", a: "We're based in Ghana and are exploring international delivery. Tell us your country when you join early access so we can plan for it." },

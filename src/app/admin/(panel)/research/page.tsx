@@ -45,7 +45,7 @@ export default async function Research({ searchParams }: { searchParams: Promise
         {s.questions.filter((q) => q.q.type === "price-test").map((q) => (
           <section key={q.q.id} className="panel">
             <h3>Survey price test: {q.q.edition}</h3>
-            <p className="small muted">Each respondent saw one random price. &ldquo;Would buy&rdquo; = Definitely + Probably. Look for where the rate drops sharply.</p>
+            <p className="small muted">Each person saw one random price. “Would buy” means Definitely or Probably. Look for where it drops.</p>
             {q.price.length ? (
               <table className="data"><thead><tr><th>Price shown</th><th className="num">Responses</th><th className="num">Would buy</th></tr></thead>
                 <tbody>{q.price.map((p) => <tr key={`${p.cur}${p.price}`}><td>{money(p.price, p.cur as "GHS" | "USD")}</td><td className="num">{p.total}</td><td className="num">{pct(p.yes / p.total)}</td></tr>)}</tbody>

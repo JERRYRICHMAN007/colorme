@@ -44,7 +44,7 @@ export default async function Customers({ searchParams }: { searchParams: Promis
   return (
     <>
       <h1>Customers</h1>
-      <p className="muted">Everyone who created an account. People must sign up before they can order, so every order has a name, phone and delivery address.</p>
+      <p className="muted">Everyone with an account. Customers sign up before ordering, so you always know who to deliver to.</p>
       <div className="kpis">
         <Kpi label="Accounts" value={total} sub={q ? "matching your search" : "all time"} />
         <Kpi label="Have ordered" value={ordered} sub={total ? `${Math.round((ordered / total) * 100)}% of accounts` : "–"} />

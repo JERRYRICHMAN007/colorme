@@ -97,7 +97,7 @@ export default async function Report({ searchParams }: { searchParams: Promise<{
       <section className="panel">
         <h3>7. What should we change next?</h3>
         <ul>{recs.map((r) => <li key={r} style={{ marginBottom: 6 }}>{r}</li>)}</ul>
-        <p className="small muted">These suggestions are generated from simple rules on this week&apos;s data. Use your judgement and the full research view before acting.</p>
+        <p className="small muted">Simple suggestions from this week&apos;s numbers. Use your judgement.</p>
       </section>
     </>
   );

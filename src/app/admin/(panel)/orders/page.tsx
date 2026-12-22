@@ -36,8 +36,8 @@ export default async function Orders({ searchParams }: { searchParams: Promise<R
           </h3>
           <p className="small muted" style={{ margin: "4px 0 0" }}>
             {open
-              ? "Anyone can upload photos and place an order on the Create Your Journal page."
-              : "The Create Your Journal page shows a coming-soon page with an early-access sign-up. You can still test ordering while signed in."}
+              ? "Signed-up customers can place orders."
+              : "Visitors see “Coming soon”. You can still test ordering while signed in."}
           </p>
         </div>
         <form action={toggleOrdersOpen}>
@@ -45,7 +45,7 @@ export default async function Orders({ searchParams }: { searchParams: Promise<R
           <button className={`pill${open ? "" : " primary"}`}>{open ? "Switch to coming soon" : "Open ordering"}</button>
         </form>
       </section>
-      <p className="muted">Orders from the Create Your Journal page. Review each one, accept or reject it (the customer is emailed), then download the PDF proof to produce it.</p>
+      <p className="muted">Review each order, accept or reject it (the customer is emailed), then download its PDF to print.</p>
       <div className="kpis">
         <Kpi label="Waiting for review" value={c(["submitted"])} sub="new orders" />
         <Kpi label="In progress" value={c(["accepted", "in_production"])} sub="accepted, being made" />

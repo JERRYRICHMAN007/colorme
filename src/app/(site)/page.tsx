@@ -6,6 +6,8 @@ import EarlyAccessForm from "@/components/EarlyAccessForm";
 import ReviewCalculator from "@/components/ReviewCalculator";
 import TrackedLink from "@/components/TrackedLink";
 import BeforeAfter from "@/components/BeforeAfter";
+import AdvertVideo from "@/components/AdvertVideo";
+import JournalGallery from "@/components/JournalGallery";
 import { getPricing } from "@/lib/pricing-store";
 import { ghs } from "@/lib/orders";
 import { IconArrow, IconBook, IconCamera, IconChart, IconHeart, IconPencil, IconShield, IconTarget, IconUsers } from "@/components/Icons";
@@ -52,12 +54,34 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* THE ADVERT VIDEO */}
+      <section className="advert-section" aria-labelledby="advert-title">
+        <div className="advert-backdrop" aria-hidden="true" />
+        <div className="container advert-grid">
+          <div className="advert-copy reveal reveal-left">
+            <p className="eyebrow">See it in action</p>
+            <h2 id="advert-title">
+              Plan it. Track it. <span className="script">Colour it. Live it!</span>
+            </h2>
+            <p className="lead">A quick look inside Color Me: the pages you fill and the portraits you colour.</p>
+            <ul className="advert-points stagger">
+              <li><span style={{ background: "#e8197d" }} />Set goals and track your progress</li>
+              <li><span style={{ background: "#ffb703" }} />Colour portraits made from your photos</li>
+              <li><span style={{ background: "#8b5cf6" }} />Personal, couple, family or gift journals</li>
+            </ul>
+          </div>
+          <div className="reveal reveal-scale">
+            <AdvertVideo src="/video/colorme-advert.mp4" poster="/video/colorme-advert-poster.jpg" length="25 s" />
+          </div>
+        </div>
+      </section>
+
       {/* PHILOSOPHY */}
       <section className="section-tight section-cream">
         <div className="container reveal">
           <p className="philosophy">&ldquo;{site.philosophy}&rdquo;</p>
-          <div className="verbs" aria-hidden="true">
-            <span>plan it</span><span>live it</span><span>colour it</span><span>remember it</span>
+          <div className="verbs stagger" aria-hidden="true">
+            <span>plan it</span><span>track it</span><span>colour it</span><span>live it</span>
           </div>
         </div>
       </section>
@@ -71,12 +95,12 @@ export default async function Home() {
                 <p className="eyebrow" style={{ color: "#fff" }}>Create yours</p>
                 <h2>{open ? "Order a journal made from your own photos" : "Soon: a journal made from your own photos"}</h2>
                 <p className="lead" style={{ color: "rgba(255,255,255,.92)" }}>
-                  Upload your photos, tell us your story and preview every page. We review your order, confirm the price, then design and print your journal.
+                  Send us your photos and your story. We confirm your booking and price, then our team designs, prints and delivers your journal.
                 </p>
                 <ol className="create-steps">
                   <li><b>Pick a journal</b>: individual (up to 12 photos) or couple (up to 6)</li>
                   <li><b>Upload photos and write your story</b>, then choose a design</li>
-                  <li><b>Review and submit</b>. We confirm by email before you pay</li>
+                  <li><b>Book</b>. We confirm by email before you pay, then design it for you</li>
                 </ol>
                 <div className="hero-actions" style={{ marginBottom: 0 }}>
                   {open ? (
@@ -97,7 +121,7 @@ export default async function Home() {
       {/* BEFORE / AFTER */}
       <section className="section ba-section">
         <div className="container grid-2">
-          <div className="reveal">
+          <div className="reveal reveal-left">
             <p className="eyebrow">Before &amp; after colour</p>
             <h2>
               Every page starts in black and white. <span className="script">You bring it to life.</span>
@@ -114,10 +138,25 @@ export default async function Home() {
               <TrackedLink href="/explore?page=june" cta="ba_explore" className="btn btn-ghost">See the full page</TrackedLink>
             </div>
           </div>
-          <div className="reveal">
+          <div className="reveal reveal-right">
             <BeforeAfter />
             <p className="ba-note">Coloured digitally to show the idea. Your journal arrives uncoloured, ready for your pencils.</p>
           </div>
+        </div>
+      </section>
+
+      {/* REAL JOURNALS */}
+      <section className="section section-cream">
+        <div className="container">
+          <div className="section-head center reveal">
+            <p className="eyebrow">Journals we&apos;ve made</p>
+            <h2>Real, printed journals <span className="script">made by Color Me</span></h2>
+            <p className="lead">A look inside printed Color Me journals: personal pages, monthly portraits and the Love Journal. Tap any photo to see it bigger.</p>
+          </div>
+          <div className="reveal"><JournalGallery /></div>
+          <p className="center" style={{ marginTop: 28 }}>
+            <TrackedLink href="/create" cta="gallery_book" className="btn btn-primary">Book your journal <IconArrow /></TrackedLink>
+          </p>
         </div>
       </section>
 
@@ -149,7 +188,7 @@ export default async function Home() {
       {/* DIFFERENT */}
       <section className="section section-blush">
         <div className="container grid-2">
-          <div className="reveal">
+          <div className="reveal reveal-left">
             <p className="eyebrow">What makes it different</p>
             <h2>You, on every page.</h2>
             <p className="lead">
@@ -167,10 +206,10 @@ export default async function Home() {
               </div>
             </div>
             <p style={{ marginTop: 24 }}>
-              <Link href="/create" className="link-arrow">Create yours and preview it now <IconArrow /></Link>
+              <Link href="/create" className="link-arrow">Book your journal <IconArrow /></Link>
             </p>
           </div>
-          <div className="reveal">
+          <div className="reveal reveal-right">
             <div className="price-card glass">
               {pricing.promo.active && <span className="promo-ribbon">{pricing.promo.label}</span>}
               <p className="eyebrow" style={{ margin: 0 }}>Printing prices</p>

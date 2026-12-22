@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import SketchDemo from "@/components/SketchDemo";
+import JournalGallery from "@/components/JournalGallery";
 import TrackedLink from "@/components/TrackedLink";
 import { IconCamera, IconCheck, IconLock, IconShield } from "@/components/Icons";
 
 export const metadata: Metadata = {
   title: "Personalise Your Journal",
-  description: "See how your own photographs become black-and-white colouring sketches inside your Color Me journal. Try a private, on-device preview.",
+  description: "How our team turns your photographs into black-and-white colouring portraits inside your Color Me journal, with real printed examples.",
 };
 
 const PORTRAITS = ["january", "april", "july", "october"];
@@ -25,8 +25,7 @@ export default function PersonalisePage() {
             </p>
             <div className="row" style={{ marginTop: 24 }}>
               <Link href="/create" className="btn btn-primary">Create your journal</Link>
-            <a href="#try" className="btn btn-ghost">Try a single photo</a>
-              
+              <a href="#real" className="btn btn-ghost">See real journals</a>
             </div>
           </div>
           <div className="grid-2" style={{ gap: 14 }}>
@@ -50,7 +49,7 @@ export default function PersonalisePage() {
               { t: "Select your journal", d: "Choose your edition: standard, personalised, premium or gift." },
               { t: "Provide your photographs", d: "Up to 12 photos, shared privately once you order, never before." },
               { t: "Choose your options", d: "Name on the cover, your word for the year, which photo goes on which month." },
-              { t: "Receive your journal", d: "We approve the sketches with you before printing, then deliver." },
+              { t: "Receive your journal", d: "Our team designs and checks every page, prints your journal, then delivers it." },
             ].map((s) => (
               <div key={s.t} className="step reveal"><h3>{s.t}</h3><p className="muted">{s.d}</p></div>
             ))}
@@ -76,14 +75,14 @@ export default function PersonalisePage() {
         </div>
       </section>
 
-      <section className="section" id="try">
-        <div className="narrow">
+      <section className="section" id="real">
+        <div className="container">
           <div className="section-head center reveal">
-            <p className="eyebrow">Try it, privately</p>
-            <h2>See yourself as a sketch</h2>
-            <p className="lead">Optional. You don&apos;t need to share a photo to explore the site.</p>
+            <p className="eyebrow">Journals we&apos;ve made</p>
+            <h2>See how real journals turned out</h2>
+            <p className="lead">Printed pages and portraits from Color Me journals. Tap a photo to see it bigger.</p>
           </div>
-          <SketchDemo />
+          <div className="reveal"><JournalGallery /></div>
         </div>
       </section>
 

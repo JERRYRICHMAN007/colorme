@@ -26,7 +26,7 @@ export default async function TermsPage() {
         <p>When you send feedback, ideas or survey answers, you allow us to use them to develop and improve our products. We will only display your feedback publicly if you tick the box giving permission, and we may decline to publish any submission. Please don&apos;t submit anything unlawful, abusive or that belongs to someone else.</p>
 
         <h2>5. Intellectual property</h2>
-        <p>The journal designs, illustrations, text and branding on this site belong to {site.brandName} or are used with permission. Please don&apos;t copy or resell them. Sketches you create with the on-device preview are yours.</p>
+        <p>The journal designs, illustrations, text and branding on this site belong to {site.brandName} or are used with permission. Please don&apos;t copy or resell them.</p>
 
         <h2>6. Acceptable use</h2>
         <p>Don&apos;t attempt to disrupt the site, access the admin area, submit automated or fake responses, or upload images of people without their permission.</p>

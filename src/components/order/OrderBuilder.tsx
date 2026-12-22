@@ -2,10 +2,9 @@
 
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
+import { useEffect, useRef, useState, type DragEvent } from "react";
 import { MONTH_NAMES, THEMES, themeById } from "@/content/themes";
-import { loadLocalImage, sketchToDataUrl } from "@/lib/sketch";
-import { preparePortrait, warmUpPortraits } from "@/lib/portrait";
+import { loadLocalImage } from "@/lib/sketch";
 import { track, visitorId } from "@/lib/track";
 import {
   EMPTY_DETAILS,
@@ -22,33 +21,21 @@ import {
   type Person,
   type Pricing,
 } from "@/lib/orders";
-import { buildPages } from "../builder/BuiltJournal";
-import { orderDesign, orderPhotos, orderStory } from "./orderJournal";
-import PageViewer from "./PageViewer";
+import JournalGallery from "../JournalGallery";
 import DateSelect from "./DateSelect";
 import MicButton from "./MicButton";
 import "../builder/builder.css";
 import "./order.css";
 
 const STORE = "cm_order";
-const STEPS = ["Journal type", "Photos", "Your story", "Design & printing", "Review & submit"];
+const STEPS = ["Journal type", "Photos", "Your story", "Design & printing", "Review & book"];
 
 type Shot = {
   id: string;
   name: string;
   original: string;
-  sketch: string;
   blob: Blob;
   person: Person;
-  img: HTMLImageElement;
-  portrait: HTMLCanvasElement;
-  /** AI colouring portrait made on the server, used instead of the quick sketch */
-  ai?: string;
-  aiId?: string;
-  aiState?: "busy" | "error";
-  /** face area too small in the photo for a good likeness */
-  small?: boolean;
-  aiError?: string;
 };
 type Contact = { name: string; email: string; phone: string; city: string; address: string; gps: string; delivery: "delivery" | "pickup" };
 /** The signed-in customer's saved details (prefill the order; the email can't be changed here). */
@@ -90,8 +77,6 @@ export default function OrderBuilder({ pricing, account = null }: { pricing: Pri
   });
   const [terms, setTerms] = useState(false);
   const [marketing, setMarketing] = useState(false);
-  const [coloured, setColoured] = useState(false);
-  const [showOriginal, setShowOriginal] = useState(false);
   const [busy, setBusy] = useState(false);
   const [drag, setDrag] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -126,49 +111,8 @@ export default function OrderBuilder({ pricing, account = null }: { pricing: Pri
     } catch {}
   }, [kind, d, contact, pencils, qty, done]);
 
-  // Re-draw sketches when the sketch style changes.
-  useEffect(() => {
-    if (!shotsRef.current.length) return;
-    setShots((prev) => prev.map((s) => ({ ...s, sketch: s.ai || sketchToDataUrl(s.portrait, d.style, 4, 3) })));
-  }, [d.style]);
-
   const max = kind ? MAX_PHOTOS[kind] : 12;
 
-  /** Turns one photo into an AI colouring portrait (server, free daily allowance). */
-  async function makeAi(id: string) {
-    const shot = shotsRef.current.find((x) => x.id === id);
-    if (!shot || shot.aiState === "busy") return true;
-    const patch = (p: Partial<Shot>) => setShots((prev) => prev.map((x) => (x.id === id ? { ...x, ...p } : x)));
-    patch({ aiState: "busy", aiError: undefined });
-    try {
-      const { canvas } = await preparePortrait(shot.img, 1024, { levels: false, matte: false });
-      const r = await fetch("/api/art-preview", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ image: canvas.toDataURL("image/jpeg", 0.9), people: kind === "couple" && shot.person === "both" ? "two" : "one" }),
-      });
-      const j = await r.json().catch(() => ({ ok: false, error: "Something went wrong. Please try again." }));
-      if (!j.ok) {
-        patch({ aiState: "error", aiError: j.error });
-        return r.status !== 429; // stop "make all" once the day's limit is reached
-      }
-      patch({ ai: j.image, aiId: j.id, sketch: j.image, aiState: undefined });
-      track("ai_portrait", { kind });
-      return true;
-    } catch {
-      patch({ aiState: "error", aiError: "Couldn't reach the server. Check your connection and try again." });
-      return true;
-    }
-  }
-  async function makeAllAi() {
-    for (const sh of shotsRef.current.filter((x) => !x.ai)) {
-      const cont = await makeAi(sh.id);
-      if (!cont) break;
-    }
-  }
-  useEffect(() => {
-    if (step === 1) warmUpPortraits();
-  }, [step]);
   const set = (patch: Partial<OrderDetails>) => setD((p) => ({ ...p, ...patch }));
   /** Adds spoken text to a story box (keeps what's already there, respects the length limit). */
   const appendText = (key: keyof OrderDetails, text: string) =>
@@ -181,15 +125,6 @@ export default function OrderBuilder({ pricing, account = null }: { pricing: Pri
   const thisYear = new Date().getFullYear();
   const pages = pageCount(d.extras);
   const q = quote(pricing, { pencils, quantity: qty, pages });
-
-  const journal = useMemo(() => {
-    const k = kind || "individual";
-    const design = orderDesign(k, d);
-    return buildPages(design, themeById(d.theme), orderPhotos(shots.map((s) => ({ src: s.sketch, person: s.person }))), coloured, {
-      extras: d.extras,
-      story: orderStory(k, d),
-    });
-  }, [kind, d, shots, coloured]);
 
   function chooseKind(k: OrderKind) {
     setKind(k);
@@ -217,18 +152,7 @@ export default function OrderBuilder({ pricing, account = null }: { pricing: Pri
       try {
         const { img, url } = await loadLocalImage(f);
         const blob = await toUploadBlob(img);
-        const { canvas: portrait, sourceHeight } = await preparePortrait(img, 900);
-        added.push({
-          id: Math.random().toString(36).slice(2),
-          name: f.name,
-          original: url,
-          sketch: sketchToDataUrl(portrait, d.style, 4, 3),
-          blob,
-          img,
-          portrait,
-          small: sourceHeight < 420,
-          person: kind === "couple" ? "both" : "me",
-        });
+        added.push({ id: Math.random().toString(36).slice(2), name: f.name, original: url, blob, person: kind === "couple" ? "both" : "me" });
       } catch {
         failed++;
       }
@@ -330,7 +254,6 @@ export default function OrderBuilder({ pricing, account = null }: { pricing: Pri
         fd.set("position", String(i));
         fd.set("person", shots[i].person);
         fd.set("file", new File([shots[i].blob], `photo-${i + 1}.jpg`, { type: "image/jpeg" }));
-        if (shots[i].aiId) fd.set("artPreview", shots[i].aiId!);
         let ok = false;
         for (let attempt = 0; attempt < 3 && !ok; attempt++) {
           const u = await fetch(`/api/orders/${ref}/photos`, { method: "POST", body: fd }).catch(() => null);
@@ -360,14 +283,14 @@ export default function OrderBuilder({ pricing, account = null }: { pricing: Pri
     return (
       <div className="od glass od-done" ref={topRef}>
         <div className="od-done-badge" aria-hidden="true">✓</div>
-        <h2>Your journal order is in!</h2>
+        <h2>Your journal booking is in!</h2>
         <p className="lead">
           Order <b>{done.ref}</b>. We&apos;ve emailed a copy to <b>{contact.email}</b>.
         </p>
         <ol className="od-next">
           <li><b>We review</b> your photos and story, usually within 2 working days.</li>
           <li><b>We confirm</b> by email: accepted (with the final price and how to pay) or what needs changing.</li>
-          <li><b>We finish the artwork and print</b> your journal on quality paper, then {contact.delivery === "pickup" ? "let you know when it's ready to pick up" : "deliver it to you"}. You receive the printed journal, not a file.</li>
+          <li><b>Our team designs every page</b>, draws your portraits, prints your journal on quality paper, then {contact.delivery === "pickup" ? "let you know when it's ready to pick up" : "deliver it to you"}. You receive the printed journal, not a file.</li>
         </ol>
         <p className="small muted">Nothing has been charged. You pay only after we accept your order.</p>
         <div className="row" style={{ justifyContent: "center" }}>
@@ -439,40 +362,15 @@ export default function OrderBuilder({ pricing, account = null }: { pricing: Pri
         <>
           <div className="od-shots-head">
             <b>Your photos</b>
-            <span className="segmented sm" role="group" aria-label="Show">
-              <button type="button" aria-pressed={!showOriginal} onClick={() => setShowOriginal(false)}>Portrait</button>
-              <button type="button" aria-pressed={showOriginal} onClick={() => setShowOriginal(true)}>Original</button>
-            </span>
           </div>
-          {shots.some((x) => !x.ai) && shots.length > 1 && (
-            <button type="button" className="btn btn-ghost btn-sm od-ai-all" onClick={makeAllAi} disabled={shots.some((x) => x.aiState === "busy")}>
-              ✨ Make AI portraits for all photos
-            </button>
-          )}
           <ol className="od-shots">
             {shots.map((s, i) => (
               <li key={s.id} className="od-shot">
                 <div className="od-shot-img">
-                  <img src={showOriginal ? s.original : s.sketch} alt={`Photo ${i + 1}`} />
+                  <img src={s.original} alt={`Photo ${i + 1}`} />
                   <span className="od-shot-n">{i === 0 || (kind === "couple" && s.person === "both" && shots.findIndex((x) => x.person === "both") === i) ? "Cover" : `#${i + 1}`}</span>
                   <button type="button" className="od-x" onClick={() => removeShot(s.id)} aria-label={`Remove photo ${i + 1}`}>×</button>
-                  {s.aiState === "busy" && <span className="od-ai-busy" role="status"><i />Drawing…</span>}
-                  {s.ai && !s.aiState && <span className="od-ai-tag">AI</span>}
                 </div>
-                {!s.ai ? (
-                  <button type="button" className="od-ai-btn" onClick={() => makeAi(s.id)} disabled={s.aiState === "busy"}>
-                    {s.aiState === "busy" ? "Drawing… (about 10 s)" : "✨ AI portrait"}
-                  </button>
-                ) : (
-                  <span className="od-ai-done">
-                    ✓ AI portrait ·{" "}
-                    <button type="button" className="link-btn" onClick={() => makeAi(s.id)} disabled={s.aiState === "busy"}>
-                      {s.aiState === "busy" ? "drawing…" : "try again"}
-                    </button>
-                  </span>
-                )}
-                {s.small && <span className="od-ai-tip">Face looks small. A closer photo gives a better likeness.</span>}
-                {s.aiState === "error" && <span className="od-ai-err" role="alert">{s.aiError}</span>}
                 {kind === "couple" && (
                   <select className="select sm" value={s.person} onChange={(e) => setShots((p) => p.map((x) => (x.id === s.id ? { ...x, person: e.target.value as Person } : x)))} aria-label={`Who is in photo ${i + 1}`}>
                     {personOptions.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
@@ -491,7 +389,7 @@ export default function OrderBuilder({ pricing, account = null }: { pricing: Pri
               : shots.length < 12
                 ? `With ${shots.length} photo${shots.length === 1 ? "" : "s"}, the 12 months cycle through them. Add up to 12 for a different portrait every month.`
                 : "Every month has its own portrait."}{" "}
-            Tap <b>✨ AI portrait</b> to see your photo drawn as a colouring portrait. We check every portrait before printing.
+            Our designers turn your photos into colouring portraits and check every page before printing.
           </p>
         </>
       )}
@@ -680,9 +578,15 @@ export default function OrderBuilder({ pricing, account = null }: { pricing: Pri
   const reviewPanel = (
     <div className="od-review">
       <div className="bd-panel glass">
-        <h2 className="bd-h">Review your journal</h2>
-        <p className="muted">Flip through every page below. This is a preview of how your journal will look. Once you&apos;re happy and we accept your order, we finish the artwork, print your journal and deliver it to you. The preview can&apos;t be downloaded or printed.</p>
-        <PageViewer pages={journal} big coloured={coloured} onColoured={setColoured} />
+        <h2 className="bd-h">Book your journal</h2>
+        <p className="muted">Check your details, then book. Our team designs your journal from your photos and story and checks every page. Want to see it before printing? Ask for a proof in your special instructions.</p>
+        <ol className="od-next" style={{ marginTop: 8 }}>
+          <li><b>You book</b> with your photos and story. Nothing is charged now.</li>
+          <li><b>We confirm</b> by email within 2 working days, with the final price and how to pay.</li>
+          <li><b>We design and print</b> your journal, then deliver it or get it ready for pick-up.</li>
+        </ol>
+        <h3 className="bd-h3">Journals we&apos;ve made</h3>
+        <JournalGallery limit={6} compact />
       </div>
       <div className="od-review-side">
         <div className="bd-panel glass">
@@ -725,14 +629,14 @@ export default function OrderBuilder({ pricing, account = null }: { pricing: Pri
           <p className="small muted">Delivery costs are confirmed with you when we accept the order.{account ? " We'll save these details to your account for next time." : ""}</p>
           <label className="check" style={{ marginTop: 12 }}>
             <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} />
-            <span>I agree to the <Link href="/photo-policy">photo policy</Link>, <Link href="/privacy">privacy policy</Link> and <Link href="/terms">terms</Link>. I understand this is an order request and I pay only after it&apos;s accepted.</span>
+            <span>I agree to the <Link href="/photo-policy">photo policy</Link>, <Link href="/privacy">privacy policy</Link> and <Link href="/terms">terms</Link>. I understand this is a booking and I pay only after it&apos;s accepted.</span>
           </label>
           <label className="check" style={{ marginTop: 8 }}>
             <input type="checkbox" checked={marketing} onChange={(e) => setMarketing(e.target.checked)} />
             <span>Send me occasional Color Me news and offers (optional).</span>
           </label>
           <button type="button" className="btn btn-primary btn-block" style={{ marginTop: 16 }} onClick={submit} disabled={busy}>
-            {busy ? progress || "Sending…" : "Submit my journal order"}
+            {busy ? progress || "Sending…" : "Book my journal"}
           </button>
         </div>
       </div>
@@ -770,8 +674,10 @@ export default function OrderBuilder({ pricing, account = null }: { pricing: Pri
               </button>
             </div>
           </div>
-          <aside className="bd-live" aria-label="Live preview">
-            <PageViewer pages={journal} coloured={coloured} onColoured={setColoured} />
+          <aside className="bd-live od-inspo" aria-label="Journals we've made">
+            <p className="eyebrow" style={{ marginBottom: 8 }}>Journals we&apos;ve made</p>
+            <JournalGallery limit={4} compact />
+            <p className="small muted" style={{ margin: "10px 0 0" }}>Every journal is designed by our team from your photos and story.</p>
             {step === 3 && priceBox}
           </aside>
         </div>

@@ -66,6 +66,23 @@ export default function SiteRuntime({ experiments, children }: { experiments: Ex
     return () => io.disconnect();
   }, [pathname]);
 
+  // reading-progress bar
+  useEffect(() => {
+    const bar = document.getElementById("scroll-progress");
+    if (!bar) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); cancelAnimationFrame(raf); };
+  }, [pathname]);
+
   const choose = (v: "yes" | "no") => {
     setConsent(v);
     setC(v);
@@ -73,6 +90,7 @@ export default function SiteRuntime({ experiments, children }: { experiments: Ex
 
   return (
     <ExperimentsCtx.Provider value={experiments}>
+      <div id="scroll-progress" className="scroll-progress" aria-hidden="true" />
       {children}
       {consent === null && (
         <div className="consent" role="dialog" aria-live="polite" aria-label="Privacy choices">

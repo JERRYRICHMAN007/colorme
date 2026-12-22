@@ -17,6 +17,12 @@
 .od-type-body li::before { content: "✓"; color: var(--pink); font-weight: 700; margin-right: 8px; }
 .od-type-price { font-weight: 700; color: var(--pink-deep); font-size: .92rem; }
 @media (max-width: 420px) { .od-type { grid-template-columns: 38% minmax(0, 1fr); gap: 12px; padding: 12px; } }
+/* ticks line up and wrapped lines stay indented under the text */
+.od-type-body li { display: flex; gap: 8px; align-items: flex-start; line-height: 1.4; }
+.od-type-body li::before { margin-right: 0; flex: none; }
+/* the button fills the card width, one centred line */
+.od-type-body .btn { justify-self: stretch; width: 100%; text-align: center; white-space: nowrap; padding: 0 14px; letter-spacing: .05em; }
+@media (max-width: 420px) { .od-type-body .btn { font-size: .74rem; letter-spacing: .03em; padding: 0 10px; } }
 
 /* upload */
 .od-consent { margin: 14px 0; padding: 12px 14px; border-radius: 14px; background: rgba(255, 255, 255, .6); border: 1px solid rgba(232, 25, 125, .18); }

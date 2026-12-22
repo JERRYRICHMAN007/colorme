@@ -6,6 +6,7 @@ import { clientInfo, dailyVisitorHash, rateLimit, str } from "@/lib/security";
 const EVENTS = new Set([
   "pageview",
   "explore_page_view",
+  "advert_play",
   "journal_page_flip",
   "review_calculator_used",
   "sketch_demo_used",

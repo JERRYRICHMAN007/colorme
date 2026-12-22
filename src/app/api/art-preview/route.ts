@@ -18,6 +18,8 @@ export async function POST(req: Request) {
   const me = await currentCustomer();
   const admin = me ? null : await requireAdmin();
   if (!me && !admin) return fail("Please sign in to make AI portraits.", 401);
+  // Paused for customers while bookings are designed by our team. Set CUSTOMER_AI_PORTRAITS=on to bring it back.
+  if (me && !admin && process.env.CUSTOMER_AI_PORTRAITS !== "on") return fail("AI portraits aren't available yet. Our team creates your portraits after you book.", 403);
   if (!artworkEnabled()) return fail("AI portraits aren't available right now. Your sketch preview is used instead.", 503);
 
   const body = (await req.json().catch(() => ({}))) as { image?: unknown; people?: unknown };

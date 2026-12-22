@@ -19,9 +19,9 @@ export const dynamic = "force-dynamic";
 
 const STEPS = [
   { t: "Choose your journal", d: "An individual journal for you, or a couple journal for the two of you." },
-  { t: "Upload your photos", d: "Up to 12 photos of you, or 6 of you both. We turn them into colouring portraits." },
+  { t: "Upload your photos", d: "Up to 12 photos of you, or 6 of you both. Our designers turn them into colouring portraits." },
   { t: "Tell your story", d: "Your name, goals, memories and the little things you love, printed on your pages." },
-  { t: "Preview, then we print", d: "See every page before you order. We print your journal and deliver it to you." },
+  { t: "Book, then we create it", d: "We confirm your booking by email, design every page, print your journal and deliver it." },
 ];
 
 export default async function CreatePage() {
@@ -41,7 +41,7 @@ export default async function CreatePage() {
                 Your photos. Your story. <span className="rainbow-text">Your journal.</span>
               </h1>
               <p className="lead">
-                Ordering opens very soon. Upload your photos, tell your story and preview every page. We print your journal and deliver it to you.
+                Booking opens very soon. Send us your photos and your story, and our team designs, prints and delivers your journal.
               </p>
               <div className="row" style={{ marginTop: 24 }}>
                 <TrackedLink href="/early-access" cta="soon_early_access" className="btn btn-primary">Tell me when it opens</TrackedLink>
@@ -97,16 +97,22 @@ export default async function CreatePage() {
             </div>
           )}
           {me && (
-            <p className="small muted" style={{ marginBottom: 10 }}>
-              Ordering as <b>{me.name}</b> ({me.email}). <Link href="/account">My account</Link>
-            </p>
+            <div className="acct-chip">
+              <span className="acct-chip-avatar" aria-hidden="true">{me.name.trim().charAt(0).toUpperCase() || "?"}</span>
+              <span className="acct-chip-text">
+                <span className="acct-chip-label">Booking as</span>
+                <b>{me.name}</b>
+                <span className="acct-chip-email">{me.email}</span>
+              </span>
+              <Link href="/account" className="acct-chip-link">My account</Link>
+            </div>
           )}
-          <p className="eyebrow">Create your journal</p>
+          <p className="eyebrow">Book your journal</p>
           <h1>
             Your photos. Your story. <span className="rainbow-text">Your journal.</span>
           </h1>
           <p className="lead">
-            Choose an individual or couple journal, upload your photos and tell us about yourself. Preview every page, then send it to us for review. Printing from{" "}
+            Choose an individual or couple journal, send us your photos and tell us about yourself. Our team designs every page for you. Printing from{" "}
             <b>{ghs(from)}</b>. You pay only after we accept your order.
           </p>
         </div>

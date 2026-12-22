@@ -44,8 +44,7 @@ export default async function PrivacyPage() {
         </p>
         <h3>Photos</h3>
         <p>
-          The photo-to-sketch preview on our <Link href="/personalise">Personalise page</Link> runs entirely in your browser. <strong>Your photo is never uploaded to us.</strong>{" "}
-          See our <Link href="/photo-policy">Photo &amp; Data Policy</Link> for how photos will be handled for future orders.
+          You don&apos;t need to share any photo to browse the site. Photos are only uploaded when you book a journal. See our <Link href="/photo-policy">Photo &amp; Data Policy</Link> for how we handle them.
         </p>
 
         <h2>What we don&apos;t do</h2>

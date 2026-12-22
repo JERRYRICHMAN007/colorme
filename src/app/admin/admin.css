@@ -307,3 +307,10 @@ a.pill { display: inline-block; text-decoration: none; color: inherit; }
   .ce-num .input { max-width: none; }
 }
 .ce-item, .ce-items, .ce-item summary { min-width: 0; max-width: 100%; } .ce-item-title { min-width: 0; } .ce .panel, .ce { min-width: 0; }
+
+/* idle sign-out warning */
+.idle-warn { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: rgba(43, 23, 54, .45); backdrop-filter: blur(4px); }
+.idle-warn-card { width: min(420px, 100%); text-align: center; }
+.idle-warn-card h2 { margin: 0 0 8px; }
+.idle-warn-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+.idle-warn-actions form { margin: 0; }

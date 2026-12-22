@@ -3,7 +3,12 @@
  * middleware (edge) and route handlers (node)).
  */
 export const SESSION_COOKIE = "cms_admin";
-export const SESSION_TTL_SECONDS = 60 * 60 * 8; // 8 hours
+/** Signed out after this long with no activity. */
+export const SESSION_IDLE_SECONDS = 60 * 30; // 30 minutes
+/** Signed out after this long no matter what (sign in again). */
+export const SESSION_MAX_SECONDS = 60 * 60 * 8; // 8 hours
+/** Cookie lifetime; the token inside carries the real expiry. */
+export const SESSION_TTL_SECONDS = SESSION_IDLE_SECONDS;
 
 const enc = new TextEncoder();
 
@@ -28,9 +33,22 @@ async function hmac(data: string): Promise<string> {
   return b64url(await crypto.subtle.sign("HMAC", key, enc.encode(data)));
 }
 
-export async function createSessionToken(email: string): Promise<string> {
-  const payload = b64url(enc.encode(JSON.stringify({ e: email, x: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS })));
+/**
+ * Admin token: e = email, i = signed-in time, x = idle expiry. Each admin request
+ * pushes x forward (see refreshSessionToken) but never past i + SESSION_MAX_SECONDS.
+ */
+export async function createSessionToken(email: string, issuedAt = Math.floor(Date.now() / 1000)): Promise<string> {
+  const now = Math.floor(Date.now() / 1000);
+  const x = Math.min(now + SESSION_IDLE_SECONDS, issuedAt + SESSION_MAX_SECONDS);
+  const payload = b64url(enc.encode(JSON.stringify({ e: email, i: issuedAt, x })));
   return `${payload}.${await hmac(payload)}`;
+}
+
+/** A fresh token for an active session, plus how many seconds it lasts. */
+export async function refreshSessionToken(s: { email: string; issuedAt: number }): Promise<{ token: string; maxAge: number }> {
+  const token = await createSessionToken(s.email, s.issuedAt);
+  const now = Math.floor(Date.now() / 1000);
+  return { token, maxAge: Math.max(1, Math.min(SESSION_IDLE_SECONDS, s.issuedAt + SESSION_MAX_SECONDS - now)) };
 }
 
 /* ---------- Customer accounts (separate cookie; a customer token is never accepted as an admin one) ---------- */
@@ -86,7 +104,7 @@ export function adminLogins(): { email: string; hash: string }[] {
   return email && hash ? [{ email, hash }] : [];
 }
 
-export async function verifySessionToken(token: string | undefined | null): Promise<{ email: string } | null> {
+export async function verifySessionToken(token: string | undefined | null): Promise<{ email: string; issuedAt: number; expires: number } | null> {
   if (!token) return null;
   const [payload, sig] = token.split(".");
   if (!payload || !sig) return null;
@@ -97,12 +115,14 @@ export async function verifySessionToken(token: string | undefined | null): Prom
   if (diff !== 0) return null;
   try {
     const json = JSON.parse(atob(payload.replace(/-/g, "+").replace(/_/g, "/")));
-    if (typeof json.x !== "number" || json.x < Date.now() / 1000) return null;
+    const now = Date.now() / 1000;
+    if (typeof json.x !== "number" || json.x < now) return null; // idle too long
     if (json.k !== undefined || typeof json.e !== "string") return null; // only admin tokens
+    if (typeof json.i !== "number" || json.i + SESSION_MAX_SECONDS < now) return null; // signed in too long ago
     // a removed admin's old session stops working straight away
     const email = String(json.e).toLowerCase();
     if (!adminLogins().some((a) => a.email === email)) return null;
-    return { email };
+    return { email, issuedAt: json.i, expires: json.x };
   } catch {
     return null;
   }

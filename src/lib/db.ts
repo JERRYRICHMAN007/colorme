@@ -195,6 +195,18 @@ CREATE TABLE IF NOT EXISTS customers (
   admin_note TEXT
 );
 
+-- AI portraits customers make while ordering. Attached to the order when it is sent, so the admin doesn't redo them.
+CREATE TABLE IF NOT EXISTS art_previews (
+  id TEXT PRIMARY KEY,
+  customer_id INTEGER,                        -- null for an admin testing the order flow
+  url TEXT NOT NULL,
+  pathname TEXT NOT NULL,
+  people TEXT NOT NULL DEFAULT 'one',
+  used INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_art_previews_created ON art_previews(created_at);
+
 CREATE INDEX IF NOT EXISTS idx_orders_created ON orders(created_at);
 CREATE INDEX IF NOT EXISTS idx_order_photos_order ON order_photos(order_id);
 CREATE INDEX IF NOT EXISTS idx_bookings_created ON bookings(created_at);

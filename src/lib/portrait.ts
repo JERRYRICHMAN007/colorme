@@ -83,7 +83,8 @@ function fallbackBox(W: number, H: number): Box {
   return clampBox({ x: (W - w) / 2, y: H > W ? H * 0.04 : 0, w, h }, W, H);
 }
 
-export type PreparedPortrait = { canvas: HTMLCanvasElement; detected: boolean };
+/** `sourceHeight`: how many pixels tall the head-and-chest area is in the original photo (small = blurry face). */
+export type PreparedPortrait = { canvas: HTMLCanvasElement; detected: boolean; sourceHeight: number };
 
 /** Prepare a photo for sketching. `out` is the long edge of the result in pixels. */
 export async function preparePortrait(img: HTMLImageElement, out = 1400, opts: { levels?: boolean; matte?: boolean } = {}): Promise<PreparedPortrait> {
@@ -172,5 +173,5 @@ export async function preparePortrait(img: HTMLImageElement, out = 1400, opts: {
     }
   }
   ctx.putImageData(data, 0, 0);
-  return { canvas: c, detected };
+  return { canvas: c, detected, sourceHeight: Math.round(box.h) };
 }

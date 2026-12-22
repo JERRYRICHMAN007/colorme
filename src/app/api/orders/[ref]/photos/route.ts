@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { run } from "@/lib/db";
+import { get, run } from "@/lib/db";
 import { fail, ok } from "@/lib/api";
 import { clientInfo, rateLimit } from "@/lib/security";
 import { getOrder, getPhotos } from "@/lib/orders-server";
@@ -51,8 +51,19 @@ export async function POST(req: Request, ctx: { params: Promise<{ ref: string }>
   if (!(isJpg || isPng || isWebp)) return fail("That file isn't a valid photo.");
 
   const saved = await saveFile(`orders/${order.ref}/photo-${String(position + 1).padStart(2, "0")}.${ext}`, buf, file.type);
+  // An AI portrait the customer made while ordering: only one the server created for this same account.
+  const previewId = String(form.get("artPreview") || "").slice(0, 40);
+  const art = previewId
+    ? await get<{ url: string; pathname: string }>(
+        "SELECT url, pathname FROM art_previews WHERE id = ? AND used = 0 AND (customer_id = ? OR (customer_id IS NULL AND ? IS NULL))",
+        previewId,
+        order.customer_id ?? null,
+        order.customer_id ?? null,
+      )
+    : null;
   await run(
-    "INSERT INTO order_photos (order_id, position, person, url, pathname, content_type, size) VALUES (?, ?, ?, ?, ?, ?, ?)",
+    `INSERT INTO order_photos (order_id, position, person, url, pathname, content_type, size, art_url, art_pathname, art_status, art_updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ${art ? "datetime('now')" : "NULL"})`,
     order.id,
     position,
     person,
@@ -60,6 +71,10 @@ export async function POST(req: Request, ctx: { params: Promise<{ ref: string }>
     saved.pathname,
     file.type,
     buf.length,
+    art?.url ?? null,
+    art?.pathname ?? null,
+    art ? "done" : null,
   );
+  if (art) await run("UPDATE art_previews SET used = 1 WHERE id = ?", previewId);
   return ok({ position });
 }

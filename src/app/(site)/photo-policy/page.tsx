@@ -26,6 +26,7 @@ export default async function PhotoPolicyPage() {
           <li><strong>Secure transfer and storage:</strong> photos are sent over encrypted connections and kept in private, access-controlled storage, never in a public folder.</li>
           <li><strong>Deletion:</strong> original photos are deleted within 30 days after your order is delivered, unless you ask us to keep them for a re-order. Sketches are deleted on the same schedule unless you request otherwise.</li>
           <li><strong>Never public:</strong> we will never use your photos, sketches or journal in marketing without your separate, written permission.</li>
+          <li><strong>AI portraits:</strong> to draw a portrait, your photo is sent securely to our AI provider, Cloudflare, only for that drawing. AI portraits you don&apos;t use in an order are deleted after 7 days.</li>
           <li><strong>No AI training:</strong> your photos will not be used to train any machine-learning model.</li>
         </ul>
 

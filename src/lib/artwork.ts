@@ -163,6 +163,34 @@ async function cleanUp(img: Buffer): Promise<{ data: Buffer; mimeType: string; c
   }
 }
 
+/** The AI drawing step shared by customer previews and admin artwork: model call, print clean-up, one retry. */
+export async function drawLineArt(
+  source: Buffer,
+  type: string,
+  people: "one" | "two",
+  note = "",
+  best = false,
+): Promise<{ data: Buffer; mimeType: string } | { error: string }> {
+  const engine = artworkEngine();
+  if (!engine) return { error: "Artwork isn't set up yet." };
+  const withExample = engine === "gemini" || best;
+  const text = prompt(people, note.slice(0, 500), withExample);
+  const run1 = (t: string) => (engine === "cloudflare" ? callCloudflare(source, type, t, best) : callGemini(source, type, t));
+  let out = await run1(text);
+  if ("error" in out) return out;
+  let clean = await cleanUp(out.data);
+  // colour kept or big grey fills: try once more with a firmer instruction, keep the better one
+  if (clean && (clean.colour > 0.03 || clean.grey > 0.35)) {
+    const again = await run1(text + " Absolutely no colour and no grey or black filled areas: only black outlines on white.");
+    if (!("error" in again)) {
+      const c2 = await cleanUp(again.data);
+      if (c2 && c2.colour + c2.grey < clean.colour + clean.grey) clean = c2;
+    }
+  }
+  if (clean) out = { data: clean.data, mimeType: clean.mimeType };
+  return out;
+}
+
 /** Generates (or regenerates) the artwork for one order photo and stores it. */
 export async function generateArtwork(ref: string, photoId: number, note = "", opts: { crop?: Buffer; best?: boolean } = {}): Promise<ArtResult> {
   const engine = artworkEngine();
@@ -179,22 +207,7 @@ export async function generateArtwork(ref: string, photoId: number, note = "", o
   const people = row.kind === "couple" && row.person === "both" ? "two" : "one";
   const source = opts.crop || (await toBuffer(file.body));
   const type = opts.crop ? "image/jpeg" : file.contentType || row.content_type || "image/jpeg";
-  const withExample = engine === "gemini" || !!opts.best;
-  const text = prompt(people, note.slice(0, 500), withExample);
-  const run1 = (t: string) => (engine === "cloudflare" ? callCloudflare(source, type, t, opts.best) : callGemini(source, type, t));
-  let out = await run1(text);
-  if (!("error" in out)) {
-    let clean = await cleanUp(out.data);
-    // colour kept or big grey fills: try once more with a firmer instruction, keep the better one
-    if (clean && (clean.colour > 0.03 || clean.grey > 0.35)) {
-      const again = await run1(text + " Absolutely no colour and no grey or black filled areas: only black outlines on white.");
-      if (!("error" in again)) {
-        const c2 = await cleanUp(again.data);
-        if (c2 && c2.colour + c2.grey < clean.colour + clean.grey) clean = c2;
-      }
-    }
-    if (clean) out = { data: clean.data, mimeType: clean.mimeType };
-  }
+  const out = await drawLineArt(source, type, people, note, !!opts.best);
   if ("error" in out) {
     // A failed regeneration keeps any artwork that already worked.
     await run(

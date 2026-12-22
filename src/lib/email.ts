@@ -3,10 +3,12 @@ import "server-only";
 import { prettyDate } from "./orders";
 
 /**
- * Transactional email through Resend's HTTP API (no SDK needed).
- * Env: RESEND_API_KEY, ORDER_EMAIL_FROM (e.g. "Color Me <orders@your-domain.com>"),
- *      ORDER_NOTIFY_EMAIL (where new orders go; defaults to ADMIN_EMAIL).
- * Without RESEND_API_KEY (local development) emails are printed to the server log instead.
+ * Transactional email.
+ * 1. Gmail (free, no domain needed): GMAIL_ACCOUNTS = "you@gmail.com=app-password;backup@gmail.com=app-password".
+ *    Sends from the first account; if Gmail refuses (limit reached, password revoked) it tries the next.
+ * 2. Otherwise Resend's HTTP API: RESEND_API_KEY, ORDER_EMAIL_FROM.
+ * ORDER_NOTIFY_EMAIL = where new orders go (several addresses, comma-separated).
+ * With neither set (local development) emails are printed to the server log instead.
  */
 
 export type SendResult = { ok: boolean; status: string };
@@ -14,18 +16,50 @@ export type SendResult = { ok: boolean; status: string };
 const esc = (s: unknown) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
+const splitList = (to: string) => to.split(/[,;]/).map((s) => s.trim()).filter(Boolean);
+
+function gmailAccounts(): { user: string; pass: string }[] {
+  return (process.env.GMAIL_ACCOUNTS || "")
+    .split(";")
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((s) => {
+      const i = s.indexOf("=");
+      return { user: s.slice(0, i).trim(), pass: s.slice(i + 1).replace(/\s+/g, "") };
+    })
+    .filter((a) => a.user && a.pass);
+}
+
+async function sendGmail(to: string, subject: string, html: string, replyTo?: string): Promise<SendResult> {
+  const { createTransport } = await import("nodemailer");
+  const tried: string[] = [];
+  for (const acc of gmailAccounts()) {
+    try {
+      const t = createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user: acc.user, pass: acc.pass } });
+      await t.sendMail({ from: `"Color Me" <${acc.user}>`, to: splitList(to), subject, html, ...(replyTo ? { replyTo } : {}) });
+      return { ok: true, status: tried.length ? `sent (backup account)` : "sent" };
+    } catch (e) {
+      const code = (e as { responseCode?: number; code?: string }).responseCode || (e as { code?: string }).code || "error";
+      console.error("Gmail send failed", acc.user, code);
+      tried.push(String(code));
+    }
+  }
+  return { ok: false, status: `failed (gmail ${tried.join(", ")})` };
+}
+
 export async function sendEmail(to: string, subject: string, html: string, replyTo?: string): Promise<SendResult> {
+  if (gmailAccounts().length) return sendGmail(to, subject, html, replyTo);
   const key = process.env.RESEND_API_KEY;
   const from = process.env.ORDER_EMAIL_FROM || "Color Me <onboarding@resend.dev>";
   if (!key) {
-    console.log(`\n[email not sent: RESEND_API_KEY missing]\n  to: ${to}\n  subject: ${subject}\n`);
+    console.log(`\n[email not sent: no GMAIL_ACCOUNTS or RESEND_API_KEY]\n  to: ${to}\n  subject: ${subject}\n`);
     return { ok: false, status: "not sent (email not configured)" };
   }
   try {
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from, to: to.split(/[,;]/).map((s) => s.trim()).filter(Boolean), subject, html, ...(replyTo ? { reply_to: replyTo } : {}) }),
+      body: JSON.stringify({ from, to: splitList(to), subject, html, ...(replyTo ? { reply_to: replyTo } : {}) }),
     });
     if (r.ok) return { ok: true, status: "sent" };
     const text = await r.text();

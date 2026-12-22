@@ -20,6 +20,7 @@
         "@sparticuz/chromium": "^158.0.1",
         "@vercel/blob": "^3.0.1",
         "next": "15.5.31",
+        "nodemailer": "^7.0.13",
         "pdf-lib": "1.17",
         "puppeteer-core": "^26.3.0",
         "react": "19.1.0",
@@ -30,6 +31,7 @@
     "devDependencies": {
         "@eslint/eslintrc": "^3",
         "@types/node": "^24.19.5",
+        "@types/nodemailer": "^8.0.2",
         "@types/react": "^19",
         "@types/react-dom": "^19",
         "eslint": "^9",

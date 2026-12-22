@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { run } from "@/lib/db";
 import { requireAdmin, str } from "@/lib/security";
-import { decisionEmail, sendEmail, statusEmail } from "@/lib/email";
+import { decisionEmail, notifyAddress, sendEmail, statusEmail } from "@/lib/email";
+import { whatsappTeam } from "@/lib/whatsapp";
 import { getOrder, priceLineOf, statusUrl } from "@/lib/orders-server";
 import { ORDER_STATUSES, STATUS_LABEL, type Pricing } from "@/lib/orders";
 import { deleteFolder } from "@/lib/storage";
@@ -16,6 +17,17 @@ export async function toggleOrdersOpen(form: FormData) {
   await guard();
   await setOrdersOpen(form.get("open") === "1");
   for (const p of ["/", "/create", "/editions", "/admin/orders"]) revalidatePath(p);
+}
+
+/** Sends a test email and WhatsApp alert to the team, so you can see notifications work. */
+export async function sendTestAlert() {
+  await guard();
+  const to = notifyAddress();
+  const mail = to
+    ? await sendEmail(to, "Color Me test alert", `<p>This is a test. New-order emails will arrive here.</p>`)
+    : { status: "no ORDER_NOTIFY_EMAIL set" };
+  const wa = await whatsappTeam("Color Me test alert: new-order WhatsApp messages will arrive here.");
+  redirect(`/admin/orders?test=${encodeURIComponent(`Email: ${mail.status} · WhatsApp: ${wa}`)}`);
 }
 
 async function guard() {

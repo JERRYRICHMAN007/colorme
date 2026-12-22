@@ -4,7 +4,7 @@ import { Kpi } from "@/components/admin/Charts";
 import { STATUS_LABEL, ghs, statusTag as tagFor } from "@/lib/orders";
 import type { OrderRow } from "@/lib/orders-server";
 import { ordersOpen } from "@/lib/launch";
-import { toggleOrdersOpen } from "./actions";
+import { sendTestAlert, toggleOrdersOpen } from "./actions";
 
 const TABS = [
   { id: "review", label: "Needs review", where: "status = 'submitted'" },
@@ -43,6 +43,18 @@ export default async function Orders({ searchParams }: { searchParams: Promise<R
         <form action={toggleOrdersOpen}>
           <input type="hidden" name="open" value={open ? "0" : "1"} />
           <button className={`pill${open ? "" : " primary"}`}>{open ? "Switch to coming soon" : "Open ordering"}</button>
+        </form>
+      </section>
+      <section className="panel launch-switch" style={{ margin: "0 0 16px" }}>
+        <div>
+          <h3 style={{ margin: 0 }}>New-order alerts</h3>
+          <p className="small muted" style={{ margin: "4px 0 0" }}>
+            Each new order is emailed and sent on WhatsApp to the team.
+            {sp.test ? <><br /><b>Test result:</b> {sp.test}</> : " Send a test to check it reaches you."}
+          </p>
+        </div>
+        <form action={sendTestAlert}>
+          <button className="pill">Send test alert</button>
         </form>
       </section>
       <p className="muted">Review each order, accept or reject it (the customer is emailed), then download its PDF to print.</p>

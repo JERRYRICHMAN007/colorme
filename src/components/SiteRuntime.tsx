@@ -37,7 +37,12 @@ export default function SiteRuntime({ experiments, children }: { experiments: Ex
   const pathname = usePathname();
   const [consent, setC] = useState<"yes" | "no" | null | "unknown">("unknown");
 
-  useEffect(() => setC(getConsent()), []);
+  useEffect(() => {
+    setC(getConsent());
+    const reopen = () => setC(null);
+    window.addEventListener("cm-cookie-settings", reopen);
+    return () => window.removeEventListener("cm-cookie-settings", reopen);
+  }, []);
 
   useEffect(() => {
     // Pre-assign active experiment variants so the pageview carries them.
@@ -86,6 +91,7 @@ export default function SiteRuntime({ experiments, children }: { experiments: Ex
   const choose = (v: "yes" | "no") => {
     setConsent(v);
     setC(v);
+    track("cookie_consent", { choice: v === "yes" ? "accepted" : "declined" });
   };
 
   return (
@@ -93,18 +99,17 @@ export default function SiteRuntime({ experiments, children }: { experiments: Ex
       <div id="scroll-progress" className="scroll-progress" aria-hidden="true" />
       {children}
       {consent === null && (
-        <div className="consent" role="dialog" aria-live="polite" aria-label="Privacy choices">
+        <div className="consent" role="dialog" aria-live="polite" aria-label="Cookie choices">
           <p>
-            <strong>Your privacy matters.</strong> We count visits anonymously to learn what people find useful, with no advertising
-            cookies and no third-party trackers. May we also remember this device (anonymously) so we can tell when you come back?{" "}
-            <Link href="/privacy">Privacy policy</Link>
+            <strong>🍪 Cookies</strong> We use our own cookies to see how many people visit and come back. No ads, no third parties.{" "}
+            <Link href="/privacy#cookies">Learn more</Link>
           </p>
           <div className="row">
             <button className="btn btn-primary btn-sm" onClick={() => choose("yes")}>
-              Yes, that&apos;s fine
+              Accept
             </button>
             <button className="btn btn-ghost btn-sm" onClick={() => choose("no")}>
-              No thanks
+              Decline
             </button>
           </div>
         </div>

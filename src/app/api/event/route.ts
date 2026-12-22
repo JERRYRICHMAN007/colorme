@@ -7,6 +7,7 @@ const EVENTS = new Set([
   "pageview",
   "explore_page_view",
   "advert_play",
+  "cookie_consent",
   "journal_page_flip",
   "review_calculator_used",
   "sketch_demo_used",

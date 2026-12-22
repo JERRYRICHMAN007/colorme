@@ -18,10 +18,15 @@ export default async function Overview({ searchParams }: { searchParams: Promise
 
       <div className="kpis">
         <Kpi label="Unique visitors" value={a.unique} sub={`${a.total.toLocaleString()} page views`} />
-        <Kpi label="Returning visitors" value={a.returning} sub={`of ${a.withId} who allowed tracking`} />
+        <Kpi label="Returning visitors" value={a.returning} sub={`of ${a.withId} who accepted cookies`} />
+        <Kpi
+          label="Cookies accepted"
+          value={a.cookies.accepted}
+          sub={`${pct(a.cookies.accepted + a.cookies.declined ? a.cookies.accepted / (a.cookies.accepted + a.cookies.declined) : null)} of choices · ${a.cookies.declined} declined`}
+        />
         <Kpi label="Survey responses" value={fn.steps[3].n} sub={`${pct(fn.completionRate)} completion rate`} />
         <Kpi label="Early-access sign-ups" value={i.signups} sub={`${pct(fn.visitorToSignup, 1)} of visitors · ${i.optedIn} opted into email`} />
-        <Kpi label="Journal bookings" value={fn.bookings} sub={`${fn.bookedCopies} copies ? ${fn.builders} built a preview`} />
+        <Kpi label="Journal bookings" value={fn.bookings} sub={`${fn.bookedCopies} copies`} />
         <Kpi label="Said they'd buy" value={i.purchase} sub={`${i.gifting} gifting interest`} />
         <Kpi label="Want portrait sketches" value={i.personalised} sub="survey 'Yes' answers" />
       </div>

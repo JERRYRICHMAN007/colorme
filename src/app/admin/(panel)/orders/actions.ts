@@ -23,11 +23,12 @@ export async function toggleOrdersOpen(form: FormData) {
 export async function sendTestAlert() {
   await guard();
   const to = notifyAddress();
-  const mail = to
-    ? await sendEmail(to, "Color Me test alert", `<p>This is a test. New-order emails will arrive here.</p>`)
-    : { status: "no ORDER_NOTIFY_EMAIL set" };
+  const mail = to ? await sendEmail(to, "Color Me test alert", `<p>This is a test. New-order emails will arrive here.</p>`) : { ok: false, status: "" };
   const wa = await whatsappTeam("Color Me test alert: new-order WhatsApp messages will arrive here.");
-  redirect(`/admin/orders?test=${encodeURIComponent(`Email: ${mail.status} · WhatsApp: ${wa}`)}`);
+  const e = mail.ok ? "Email sent ✓" : mail.status.startsWith("failed") ? "Email failed" : "Email not set up";
+  const [sent, total] = wa.split(" ")[0].split("/");
+  const w = wa === "not set up" ? "WhatsApp not set up" : sent === total ? "WhatsApp sent ✓" : `WhatsApp ${sent}/${total} sent`;
+  redirect(`/admin/orders?test=${encodeURIComponent(`${e} · ${w}`)}`);
 }
 
 async function guard() {

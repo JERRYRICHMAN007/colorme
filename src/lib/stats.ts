@@ -46,7 +46,16 @@ export async function audience(f: Filters) {
     `SELECT country label, COUNT(*) n FROM (SELECT country, created_at FROM survey_responses UNION ALL SELECT country, created_at FROM early_access) ${where(f, { country: false }).sql ? where(f, { country: false }).sql + " AND country IS NOT NULL" : "WHERE country IS NOT NULL"} GROUP BY country ORDER BY n DESC LIMIT 12`,
     ...where(f, { country: false }).params,
   );
-  return { total, unique, withId, returning, daily, sources, countries: countriesEv.map((c) => ({ ...c, label: countryName(c.label) })), declared, devices, pages };
+  // cookie banner choices (latest choice per browser session)
+  const cookieRows = await all<{ choice: string; n: number }>(
+    `SELECT json_extract(props,'$.choice') choice, COUNT(DISTINCT COALESCE(session, id)) n FROM events ${and(w, "name = 'cookie_consent'")} GROUP BY choice`,
+    ...w.params,
+  );
+  const cookies = {
+    accepted: cookieRows.find((r) => r.choice === "accepted")?.n ?? 0,
+    declined: cookieRows.find((r) => r.choice === "declined")?.n ?? 0,
+  };
+  return { total, unique, withId, returning, cookies, daily, sources, countries: countriesEv.map((c) => ({ ...c, label: countryName(c.label) })), declared, devices, pages };
 }
 
 /* ---------------- Funnel ---------------- */

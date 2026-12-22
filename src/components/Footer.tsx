@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getContent } from "@/lib/content";
 import { BrandMark } from "./Header";
+import CookieSettingsLink from "./CookieSettingsLink";
 
 export default async function Footer() {
   const site = await getContent("site");
@@ -54,6 +55,7 @@ export default async function Footer() {
             <Link href="/privacy">Privacy</Link>
             <Link href="/photo-policy">Photo & data policy</Link>
             <Link href="/terms">Terms</Link>
+            <CookieSettingsLink />
           </span>
         </div>
       </div>

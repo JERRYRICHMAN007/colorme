@@ -32,12 +32,10 @@ export default async function Orders({ searchParams }: { searchParams: Promise<R
       <section className={`panel launch-switch${open ? " is-open" : ""}`} style={{ margin: "12px 0 16px" }}>
         <div>
           <h3 style={{ margin: 0 }}>
-            <span className="launch-dot" aria-hidden="true" /> {open ? "Ordering is open to the public" : "Ordering is closed: visitors see “Coming soon”"}
+            <span className="launch-dot" aria-hidden="true" /> {open ? "Ordering is open" : "Ordering is closed"}
           </h3>
           <p className="small muted" style={{ margin: "4px 0 0" }}>
-            {open
-              ? "Signed-up customers can place orders."
-              : "Visitors see “Coming soon”. You can still test ordering while signed in."}
+            {open ? "Customers can order." : "Visitors see “Coming soon”."}
           </p>
         </div>
         <form action={toggleOrdersOpen}>
@@ -47,17 +45,14 @@ export default async function Orders({ searchParams }: { searchParams: Promise<R
       </section>
       <section className="panel launch-switch" style={{ margin: "0 0 16px" }}>
         <div>
-          <h3 style={{ margin: 0 }}>New-order alerts</h3>
-          <p className="small muted" style={{ margin: "4px 0 0" }}>
-            Each new order is emailed and sent on WhatsApp to the team.
-            {sp.test ? <><br /><b>Test result:</b> {sp.test}</> : " Send a test to check it reaches you."}
-          </p>
+          <h3 style={{ margin: 0 }}>Order alerts</h3>
+          <p className="small muted" style={{ margin: "4px 0 0" }}>{sp.test ? sp.test : "Email and WhatsApp."}</p>
         </div>
         <form action={sendTestAlert}>
-          <button className="pill">Send test alert</button>
+          <button className="pill">Send test</button>
         </form>
       </section>
-      <p className="muted">Review each order, accept or reject it (the customer is emailed), then download its PDF to print.</p>
+      <p className="muted">Review, accept or reject, then download the PDF to print.</p>
       <div className="kpis">
         <Kpi label="Waiting for review" value={c(["submitted"])} sub="new orders" />
         <Kpi label="In progress" value={c(["accepted", "in_production"])} sub="accepted, being made" />

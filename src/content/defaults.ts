@@ -178,7 +178,7 @@ export const DEFAULT_CONTENT: ContentMap = {
 
   faq: [
     { q: "Can I order a journal now?", a: "Very soon. Join early access and we'll tell you when it opens. Then you create an account and book with your photos and story. Our team designs it for you, and you pay only after we confirm the price." },
-    { q: "How do my photos become colouring sketches?", a: "You'll see a sketch of each photo as you order. Once we accept it, we turn them into clean colouring portraits for your cover and monthly pages." },
+    { q: "How do my photos become colouring sketches?", a: "Our designers turn your photos into clean colouring portraits for your cover and monthly pages, after we accept your booking." },
     { q: "Do I get a PDF or digital copy?", a: "No, it's a printed journal. Once we accept your booking, we design and print it, then deliver it or you pick it up." },
     { q: "What happens to my photos?", a: "They're stored privately and used only to make your journal. Only our team can see them, and we delete them after your order is complete, as described in our Photo & Data Policy." },
     { q: "How many photos can I upload?", a: "Up to 12 photos of one person for an individual journal, or up to 6 photos of the two of you for a couple journal. Fewer photos is fine: the months share them." },

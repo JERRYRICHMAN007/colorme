@@ -37,11 +37,18 @@ export default async function PrivacyPage() {
         <h3>Anonymous usage statistics</h3>
         <p>
           We count page visits and interactions (for example &ldquo;survey started&rdquo; or &ldquo;sample page viewed&rdquo;) using our own first-party analytics. To count unique
-          visitors without cookies, our server creates a one-way code from your connection details that <strong>changes every day</strong> and cannot be turned back into
-          your IP address. We do not store IP addresses. If you click &ldquo;Yes&rdquo; on the privacy banner, we also store a random anonymous ID on your device so we can
-          tell when you return. Choosing &ldquo;No&rdquo; removes it. We store which version of a page you saw (for A/B tests) and research prices you were shown
+          visitors, our server creates a one-way code from your connection details that <strong>changes every day</strong> and cannot be turned back into
+          your IP address. We do not store IP addresses. We store which version of a page you saw (for A/B tests) and research prices you were shown
           on your device so you see a consistent experience.
         </p>
+        <h3 id="cookies">Cookies</h3>
+        <p>We only use our own cookies. No advertising cookies, and none from other companies.</p>
+        <ul>
+          <li><strong>cm_consent</strong>: remembers whether you accepted or declined cookies (1 year).</li>
+          <li><strong>cm_vid</strong>: a random anonymous ID, set only if you click &ldquo;Accept&rdquo;, so we can count returning visitors (1 year). Declining removes it.</li>
+          <li><strong>cm_customer</strong>: keeps you signed in to your account, if you have one (30 days). Needed for the site to work.</li>
+        </ul>
+        <p>You can change your choice any time with &ldquo;Cookie settings&rdquo; at the bottom of every page.</p>
         <h3>Photos</h3>
         <p>
           You don&apos;t need to share any photo to browse the site. Photos are only uploaded when you book a journal. See our <Link href="/photo-policy">Photo &amp; Data Policy</Link> for how we handle them.
@@ -50,7 +57,7 @@ export default async function PrivacyPage() {
         <h2>What we don&apos;t do</h2>
         <ul>
           <li>We don&apos;t sell or rent your personal information.</li>
-          <li>We don&apos;t use advertising cookies or third-party tracking pixels.</li>
+          <li>We don&apos;t use advertising cookies, third-party cookies or tracking pixels.</li>
           <li>We don&apos;t ask for sensitive information (such as ID numbers or financial details) for research.</li>
           <li>We don&apos;t publish private survey answers, journal entries or photos.</li>
         </ul>

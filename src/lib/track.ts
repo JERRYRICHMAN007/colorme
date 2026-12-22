@@ -9,9 +9,15 @@
  * - Experiment variant assignment is kept in localStorage so a visitor always sees the same version.
  */
 
-const CONSENT_KEY = "cms_consent"; // "yes" | "no"
-const VISITOR_KEY = "cms_vid";
+/* First-party cookies (ours only, never shared):
+ *   cm_consent = "yes" | "no"   the visitor's cookie choice (1 year)
+ *   cm_vid     = random id      only after "Accept", to count returning visitors (1 year) */
+const CONSENT_COOKIE = "cm_consent";
+const VISITOR_COOKIE = "cm_vid";
+const OLD_CONSENT_KEY = "cms_consent"; // earlier versions kept these in localStorage
+const OLD_VISITOR_KEY = "cms_vid";
 const VARIANT_KEY = "cms_variants";
+const YEAR = 60 * 60 * 24 * 365;
 
 function ls(): Storage | null {
   try {
@@ -21,24 +27,55 @@ function ls(): Storage | null {
   }
 }
 
+function readCookie(name: string): string | null {
+  if (typeof document === "undefined") return null;
+  const m = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
+  return m ? decodeURIComponent(m[1]) : null;
+}
+
+function writeCookie(name: string, value: string | null) {
+  if (typeof document === "undefined") return;
+  const secure = location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = value === null
+    ? `${name}=; Path=/; Max-Age=0; SameSite=Lax${secure}`
+    : `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=${YEAR}; SameSite=Lax${secure}`;
+}
+
 export function getConsent(): "yes" | "no" | null {
-  const v = ls()?.getItem(CONSENT_KEY);
+  let v = readCookie(CONSENT_COOKIE);
+  if (!v) {
+    // carry over a choice made before cookies were used
+    const old = ls()?.getItem(OLD_CONSENT_KEY);
+    if (old === "yes" || old === "no") {
+      writeCookie(CONSENT_COOKIE, old);
+      const oldId = ls()?.getItem(OLD_VISITOR_KEY);
+      if (old === "yes" && oldId) writeCookie(VISITOR_COOKIE, oldId);
+      ls()?.removeItem(OLD_CONSENT_KEY);
+      ls()?.removeItem(OLD_VISITOR_KEY);
+      v = old;
+    }
+  }
   return v === "yes" || v === "no" ? v : null;
 }
 
 export function setConsent(v: "yes" | "no") {
-  ls()?.setItem(CONSENT_KEY, v);
-  if (v === "no") ls()?.removeItem(VISITOR_KEY);
+  writeCookie(CONSENT_COOKIE, v);
+  if (v === "no") writeCookie(VISITOR_COOKIE, null);
+}
+
+/** Forget the choice so the cookie banner shows again. */
+export function resetConsent() {
+  writeCookie(CONSENT_COOKIE, null);
+  writeCookie(VISITOR_COOKIE, null);
+  window.dispatchEvent(new Event("cm-cookie-settings"));
 }
 
 export function visitorId(): string | null {
   if (getConsent() !== "yes") return null;
-  const store = ls();
-  if (!store) return null;
-  let id = store.getItem(VISITOR_KEY);
+  let id = readCookie(VISITOR_COOKIE);
   if (!id) {
     id = crypto.randomUUID();
-    store.setItem(VISITOR_KEY, id);
+    writeCookie(VISITOR_COOKIE, id);
   }
   return id;
 }

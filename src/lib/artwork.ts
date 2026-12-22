@@ -50,7 +50,12 @@ const STYLE =
 function prompt(people: "one" | "two", note: string, withExample: boolean) {
   const who = people === "two" ? "the two people" : "the person";
   const framing = people === "two" ? "side by side, couple portrait from the head to the chest" : "head and chest portrait";
+  // Tested Dec 2026: these identity lines keep small, distant faces recognisable (without them the model drifts to a generic face).
+  const identity =
+    `It must be recognisably the same real ${people === "two" ? "people" : "person"}: keep the exact face shape, the size and position of the eyes, nose, mouth, ears and hairline, and their real ethnicity and features. ` +
+    "Keep the hair exactly as in the photo, same length and texture; never straighten or restyle it. ";
   const keep =
+    identity +
     `Keep the real face of ${who}: the same face shape, ethnicity, features, hairstyle, expression, pose and outfit exactly, including any pattern on the clothes as outlined shapes. ` +
     "Do not change or lighten the face. Add nothing that is not in the photo. " +
     "Skin and clothes stay white inside black outlines so they can be coloured in. Pure white background, no grey fills, no colour, no text, no border.";
@@ -177,7 +182,9 @@ export async function drawLineArt(
   const text = prompt(people, note.slice(0, 500), withExample);
   const run1 = (t: string) => (engine === "cloudflare" ? callCloudflare(source, type, t, best) : callGemini(source, type, t));
   let out = await run1(text);
-  if ("error" in out) return out;
+  // Cloudflare's safety filter sometimes flags an ordinary portrait at random: one more try usually passes
+  if ("error" in out && /flagged/i.test(out.error)) out = await run1(text);
+  if ("error" in out) return /flagged/i.test(out.error) ? { error: "The AI couldn't draw this photo. Please try another photo." } : out;
   let clean = await cleanUp(out.data);
   // colour kept or big grey fills: try once more with a firmer instruction, keep the better one
   if (clean && (clean.colour > 0.03 || clean.grey > 0.35)) {

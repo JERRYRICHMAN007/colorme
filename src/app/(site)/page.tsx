@@ -63,7 +63,7 @@ export default async function Home() {
             <h2 id="advert-title">
               Plan it. Track it. <span className="script">Colour it. Live it!</span>
             </h2>
-            <p className="lead">A quick look inside Color Me: the pages you fill and the portraits you colour.</p>
+            <p className="lead">A two-minute look at the real Color Me journals: the pages you fill, the goals you track and the portraits you colour.</p>
             <ul className="advert-points stagger">
               <li><span style={{ background: "#e8197d" }} />Set goals and track your progress</li>
               <li><span style={{ background: "#ffb703" }} />Colour portraits made from your photos</li>
@@ -71,7 +71,7 @@ export default async function Home() {
             </ul>
           </div>
           <div className="reveal reveal-scale">
-            <AdvertVideo src="/video/colorme-advert.mp4" poster="/video/colorme-advert-poster.jpg" length="25 s" />
+            <AdvertVideo src="/video/colorme-advert.mp4" poster="/video/colorme-advert-poster.jpg" length="2 min" />
           </div>
         </div>
       </section>

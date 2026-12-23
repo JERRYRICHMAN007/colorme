@@ -9,6 +9,7 @@
         "lint": "eslint",
         "admin:hash": "node scripts/hash-password.mjs",
         "backup": "node scripts/backup.mjs",
+        "restore": "node scripts/restore.mjs",
         "typecheck": "tsc --noEmit"
     },
     "dependencies": {

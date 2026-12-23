@@ -27,11 +27,12 @@
 |---|---|---|
 | Database | Turso (libSQL, SQLite-compatible) | `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` |
 | Photo storage (private) | Vercel Blob | `BLOB_READ_WRITE_TOKEN` (added when you connect the store) |
-| Email | Resend, with a verified sending domain | `RESEND_API_KEY`, `ORDER_EMAIL_FROM`, `ORDER_NOTIFY_EMAIL` |
+| Email | Gmail (main account, then a backup account), free. Resend is a fallback | `GMAIL_ACCOUNTS`, `ORDER_NOTIFY_EMAIL` (fallback: `RESEND_API_KEY`, `ORDER_EMAIL_FROM`) |
+| WhatsApp alerts to the team | CallMeBot, free | `WHATSAPP_ALERTS` |
 | AI print artwork | Google Gemini API (AI Studio key, billing on) | `GEMINI_API_KEY` (optional: `GEMINI_IMAGE_MODEL`, `GEMINI_IMAGE_SIZE`) |
 | Admin | – | `ADMIN_LOGINS` (one or more `email=hash` entries, separated by `;`), `SESSION_SECRET`, `NEXT_PUBLIC_SITE_URL` |
 
-Without a verified domain, Resend only delivers to your own account address, so customer emails need the domain.
+Gmail sends from the first account in `GMAIL_ACCOUNTS` and tries the next one if Gmail refuses. **Journal orders → Order alerts → Send test** sends a test email and WhatsApp message to the team.
 
 The database tables are created automatically on first request. Locally, without these variables, the site uses `./data/colourmystory.db`, saves photos in `./data/uploads/` and prints emails to the server log.
 
@@ -42,3 +43,14 @@ The database tables are created automatically on first request. Locally, without
 3. Create a Turso database (`turso db create colorme`, then `turso db tokens create colorme`) and add the URL and token.
 4. Add the Resend and admin variables. Set `NEXT_PUBLIC_SITE_URL` to the live domain.
 5. Deploy. Then place a test order on the live site, check that both emails arrive, then accept the order and download its PDF from the admin.
+
+## Backups (free)
+
+The live data (orders, customers, early-access sign-ups, survey answers, feedback, messages, visit and cookie stats, prices and settings) is in Turso. Order photos are in Vercel Blob and are not part of this backup.
+
+- **Back up now:** `npm run backup`. It copies every table of the live database into one file, `backups/colorme-live-<date-time>.db`, and prints the number of rows in each table. `backups/` is ignored by Git, and the 60 newest backups are kept.
+  - It reads `BACKUP_TURSO_URL` and `BACKUP_TURSO_TOKEN` from `.env.local` (the same values as `TURSO_DATABASE_URL` / `TURSO_AUTH_TOKEN` on Vercel). These names are different on purpose: `npm run dev` never connects to the live database.
+  - `npm run backup -- --local` backs up the local development database instead.
+- **Every day, automatically:** `powershell -ExecutionPolicy Bypass -File scripts\schedule-backup.ps1` adds a Windows scheduled task that backs up at 21:00, or as soon as the computer is next on. Each run is logged in `backups/backup.log`. Remove it with `-Remove`. This runs on this computer because it is free, needs no new accounts, and keeps the database token off GitHub. The backups only stay on this computer, so copy the `backups` folder to Google Drive or a USB stick now and then.
+- **Look inside a backup:** open the `.db` file in DB Browser for SQLite (free), or restore it locally: `npm run restore -- backups/colorme-live-<date-time>.db`. This replaces `data/colourmystory.db` and keeps the old file as `.before-restore-<time>`. Then `npm run dev` shows that data in `/admin`.
+- **Restore the live site:** `npm run restore -- backups/colorme-live-<date-time>.db --live --confirm=REPLACE-LIVE`. It backs up the current live data first. Then, in one transaction, it replaces every table in the backup with the backup's rows. If anything fails, nothing changes.

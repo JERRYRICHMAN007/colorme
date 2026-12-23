@@ -10,6 +10,7 @@
         "admin:hash": "node scripts/hash-password.mjs",
         "backup": "node scripts/backup.mjs",
         "restore": "node scripts/restore.mjs",
+        "restore:photos": "node scripts/restore-photos.mjs",
         "typecheck": "tsc --noEmit"
     },
     "dependencies": {

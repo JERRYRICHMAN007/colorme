@@ -3,9 +3,11 @@
 # Everything you type stays on your computer and goes straight to Vercel; nothing is printed or saved in the repo.
 param(
   [string]$Project = "colorme",
-  [string]$Scope = "jerryrichman70-8727s-projects"
+  [string]$Scope = ""
 )
 $ErrorActionPreference = "Stop"
+$VercelArgs = @("--project", $Project)
+if ($Scope) { $VercelArgs += @("--scope", $Scope) }
 
 function Read-Secret([string]$prompt) {
   $s = Read-Host -Prompt $prompt -AsSecureString
@@ -15,7 +17,7 @@ function Read-Secret([string]$prompt) {
 
 function Set-VercelEnv([string]$name, [string]$value) {
   foreach ($target in "production", "preview") {
-    $value | vercel env add $name --environment $target --project $Project --scope $Scope --sensitive --yes *> $null
+    $value | vercel env add $name --environment $target --sensitive @VercelArgs --yes *> $null
     if ($LASTEXITCODE -ne 0) {
       throw "Could not set $name ($target). If it already exists, delete it in Vercel (Project > Settings > Environment Variables) and run this again."
     }

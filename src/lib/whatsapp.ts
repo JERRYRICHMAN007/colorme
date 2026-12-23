@@ -3,7 +3,7 @@ import "server-only";
 /**
  * Free WhatsApp alerts to the team through CallMeBot (callmebot.com), meant for messages to yourself.
  * Each person activates it once from their own WhatsApp and gets a personal key.
- * Env: WHATSAPP_ALERTS = "233545549845=key;233554463082=key"  (number in international form, no +).
+ * Env: WHATSAPP_ALERTS = "233XXXXXXXXX=key;233YYYYYYYYY=key"  (number in international form, no +).
  * Messages hold only the order reference, type, price and admin link: no customer details,
  * because they pass through CallMeBot's servers.
  */

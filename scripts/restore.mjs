@@ -8,6 +8,8 @@
 //       Replaces the data in the LIVE Turso database with the backup's. Takes a fresh backup first,
 //       then, in one transaction, empties each table that is in the backup and copies the backup rows in.
 //       Tables that are only in the live database are left alone. Uses BACKUP_TURSO_URL / BACKUP_TURSO_TOKEN.
+//
+// Photos and the off-computer copy: see scripts/restore-photos.mjs.
 import { DatabaseSync } from "node:sqlite";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";

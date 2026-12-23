@@ -25,7 +25,7 @@ $lines = [IO.File]::ReadAllLines($envFile) | Where-Object { $_ -notmatch '^CLOUD
 Write-Host "saved to .env.local"
 foreach ($pair in @(@("CLOUDFLARE_ACCOUNT_ID", $AccountId), @("CLOUDFLARE_API_TOKEN", $token))) {
   foreach ($target in "production", "preview") {
-    $pair[1] | vercel env add $pair[0] $target --sensitive --yes --scope jerryrichman70-8727s-projects 2>&1 | Out-Null
+    $pair[1] | vercel env add $pair[0] $target --sensitive --yes 2>&1 | Out-Null
     Write-Host "vercel $($pair[0]) $target exit $LASTEXITCODE"
   }
 }

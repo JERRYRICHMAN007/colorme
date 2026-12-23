@@ -9,6 +9,8 @@ import { refreshSessionToken, SESSION_COOKIE, verifySessionToken } from "@/lib/s
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   if (pathname === "/admin/login" || pathname === "/api/admin/login") return NextResponse.next();
+  // signing out always works, even when the session has already expired
+  if (pathname === "/api/admin/logout") return NextResponse.next();
 
   const session = await verifySessionToken(req.cookies.get(SESSION_COOKIE)?.value);
   if (session) {
@@ -17,7 +19,7 @@ export async function middleware(req: NextRequest) {
     res.headers.set("Cache-Control", "no-store");
     // prefetches aren't the admin doing anything, so they don't renew the session
     const prefetch = req.headers.get("next-router-prefetch") || req.headers.get("purpose") === "prefetch";
-    if (!prefetch && pathname !== "/api/admin/logout") {
+    if (!prefetch) {
       const { token, maxAge } = await refreshSessionToken(session);
       res.cookies.set(SESSION_COOKIE, token, {
         httpOnly: true,

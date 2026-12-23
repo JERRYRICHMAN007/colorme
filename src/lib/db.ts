@@ -207,6 +207,13 @@ CREATE TABLE IF NOT EXISTS art_previews (
 );
 CREATE INDEX IF NOT EXISTS idx_art_previews_created ON art_previews(created_at);
 
+-- Failed admin sign-ins per IP / email, so the lockout survives server restarts.
+CREATE TABLE IF NOT EXISTS login_attempts (
+  key TEXT PRIMARY KEY,
+  count INTEGER NOT NULL,
+  reset_at INTEGER NOT NULL                   -- unix ms when the window ends
+);
+
 CREATE INDEX IF NOT EXISTS idx_orders_created ON orders(created_at);
 CREATE INDEX IF NOT EXISTS idx_order_photos_order ON order_photos(order_id);
 CREATE INDEX IF NOT EXISTS idx_bookings_created ON bookings(created_at);

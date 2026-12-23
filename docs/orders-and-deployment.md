@@ -46,11 +46,16 @@ The database tables are created automatically on first request. Locally, without
 
 ## Backups (free)
 
-The live data (orders, customers, early-access sign-ups, survey answers, feedback, messages, visit and cookie stats, prices and settings) is in Turso. Order photos are in Vercel Blob and are not part of this backup.
+The live data (orders, customers, early-access sign-ups, survey answers, feedback, messages, visit and cookie stats, prices and settings) is in Turso. Customer photos and print artwork are in Vercel Blob. The backup covers both.
 
 - **Back up now:** `npm run backup`. It copies every table of the live database into one file, `backups/colorme-live-<date-time>.db`, and prints the number of rows in each table. `backups/` is ignored by Git, and the 60 newest backups are kept.
   - It reads `BACKUP_TURSO_URL` and `BACKUP_TURSO_TOKEN` from `.env.local` (the same values as `TURSO_DATABASE_URL` / `TURSO_AUTH_TOKEN` on Vercel). These names are different on purpose: `npm run dev` never connects to the live database.
-  - `npm run backup -- --local` backs up the local development database instead.
-- **Every day, automatically:** `powershell -ExecutionPolicy Bypass -File scripts\schedule-backup.ps1` adds a Windows scheduled task that backs up at 21:00, or as soon as the computer is next on. Each run is logged in `backups/backup.log`. Remove it with `-Remove`. This runs on this computer because it is free, needs no new accounts, and keeps the database token off GitHub. The backups only stay on this computer, so copy the `backups` folder to Google Drive or a USB stick now and then.
+  - With `BACKUP_BLOB_TOKEN` in `.env.local` (the live `BLOB_READ_WRITE_TOKEN`, under its own name for the same reason), it also:
+    - downloads every photo and artwork file that isn't in `backups/photos/` yet. Files are never deleted there, so a photo removed from the site stays backed up.
+    - uploads the database file to the private Blob store under `backups/db/` (newest 30 kept), so a copy exists off this computer.
+  - Skip either with `--no-photos` / `--no-upload`. `npm run backup -- --local` backs up the local development database instead.
+- **Every day, automatically:** `powershell -ExecutionPolicy Bypass -File scripts\schedule-backup.ps1` adds a Windows scheduled task that backs up at 21:00, or as soon as the computer is next on. Each run is logged in `backups/backup.log`. Remove it with `-Remove`. This runs on this computer because it is free, needs no new accounts, and keeps the database token off GitHub. The database is kept in three places: Turso, this computer and Vercel Blob. The photos are kept in two: Blob and this computer. So losing any one of them loses nothing.
 - **Look inside a backup:** open the `.db` file in DB Browser for SQLite (free), or restore it locally: `npm run restore -- backups/colorme-live-<date-time>.db`. This replaces `data/colourmystory.db` and keeps the old file as `.before-restore-<time>`. Then `npm run dev` shows that data in `/admin`.
 - **Restore the live site:** `npm run restore -- backups/colorme-live-<date-time>.db --live --confirm=REPLACE-LIVE`. It backs up the current live data first. Then, in one transaction, it replaces every table in the backup with the backup's rows. If anything fails, nothing changes.
+- **Restore photos:** `npm run restore:photos` lists the backed-up files that are missing from the live store. `npm run restore:photos -- --upload` puts them back under their original names, so the orders' links work again. It never overwrites a file.
+- **New computer, or this one is lost:** put `BACKUP_BLOB_TOKEN`, `BACKUP_TURSO_URL` and `BACKUP_TURSO_TOKEN` in `.env.local` (values from Vercel → Settings → Environment Variables). Run `npm run restore:photos -- --download-latest` to fetch the newest database copy, then restore it as above.

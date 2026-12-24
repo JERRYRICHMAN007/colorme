@@ -11,7 +11,6 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const experiments = await getContent("experiments");
   return (
     <SiteRuntime experiments={experiments}>
-      <a href="#main" className="skip-link">Skip to content</a>
       <Header />
       <main id="main">{children}</main>
       <Footer />

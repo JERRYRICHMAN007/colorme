@@ -24,8 +24,8 @@ export default function BackToTop() {
   function toTop() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
-    // Move keyboard focus back to the top too.
-    document.querySelector<HTMLElement>(".skip-link")?.focus({ preventScroll: true });
+    // Let go of the button so focus doesn't stay at the bottom of the page.
+    (document.activeElement as HTMLElement | null)?.blur();
   }
 
   return (

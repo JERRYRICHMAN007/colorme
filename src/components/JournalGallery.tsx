@@ -9,10 +9,7 @@ type Item = { src: string; title: string; note: string; wide?: boolean };
 export const GALLERY: Item[] = [
   { src: "/images/gallery/printed-covers.jpg", title: "Printed journals", note: "Individual and Love Journal covers, each made for one person or couple", wide: true },
   { src: "/images/gallery/purple-cover.jpg", title: "A personal journal cover", note: "Her portrait, her colours" },
-  { src: "/images/gallery/chair-art.jpg", title: "Full-page colouring art", note: "A portrait to colour, across a whole page" },
-  { src: "/images/gallery/love-story.jpg", title: "Our Love Story", note: "How they met, first impressions, favourite memories" },
-  { src: "/images/gallery/bucket-list.jpg", title: "Our Couple Bucket List", note: "Dreams to tick off together" },
-];
+  { src: "/images/gallery/chair-art.jpg", title: "Full-page colouring art", note: "A portrait to colour, across a whole page" },];
 
 export default function JournalGallery({ limit, compact = false }: { limit?: number; compact?: boolean }) {
   const items = limit ? GALLERY.slice(0, limit) : GALLERY;
@@ -31,7 +28,7 @@ export default function JournalGallery({ limit, compact = false }: { limit?: num
 
   return (
     <>
-      <ul className={`jg${compact ? " jg-compact" : ""}`}>
+      <ul className={`jg${compact ? " jg-compact" : ""}${!compact && items.length <= 3 ? " jg-few" : ""}`}>
         {items.map((it, i) => (
           <li key={it.src} className={`jg-item${it.wide && !compact ? " wide" : ""}`}>
             <button type="button" onClick={() => setOpen(i)} aria-label={`View larger: ${it.title}`}>

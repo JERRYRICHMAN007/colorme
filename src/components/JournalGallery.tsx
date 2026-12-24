@@ -9,14 +9,9 @@ type Item = { src: string; title: string; note: string; wide?: boolean };
 export const GALLERY: Item[] = [
   { src: "/images/gallery/printed-covers.jpg", title: "Printed journals", note: "Individual and Love Journal covers, each made for one person or couple", wide: true },
   { src: "/images/gallery/purple-cover.jpg", title: "A personal journal cover", note: "Her portrait, her colours" },
-  { src: "/images/gallery/april-page.jpg", title: "April · Financial breakthrough", note: "Money vision, affirmations and weekly money plan" },
-  { src: "/images/gallery/may-page.jpg", title: "May · Business", note: "A new portrait every month" },
-  { src: "/images/gallery/october-page.jpg", title: "October · New opportunities", note: "Goals, vision and a calendar for the month" },
   { src: "/images/gallery/chair-art.jpg", title: "Full-page colouring art", note: "A portrait to colour, across a whole page" },
-  { src: "/images/gallery/love-title.jpg", title: "The Love Journal", note: "Their portrait on the opening page" },
   { src: "/images/gallery/love-story.jpg", title: "Our Love Story", note: "How they met, first impressions, favourite memories" },
   { src: "/images/gallery/bucket-list.jpg", title: "Our Couple Bucket List", note: "Dreams to tick off together" },
-  { src: "/images/gallery/future-together.jpg", title: "Our Future Together", note: "Where they see themselves in 1, 5 and 10 years" },
 ];
 
 export default function JournalGallery({ limit, compact = false }: { limit?: number; compact?: boolean }) {
